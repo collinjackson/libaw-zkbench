@@ -341,3 +341,5 @@ pub fn load_state(bytes: &[u8]) -> Result<State, String> {
     }
     serde_json::from_value(v).map_err(|e| e.to_string())
 }
+
+pub mod decide;

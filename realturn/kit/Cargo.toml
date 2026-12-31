@@ -1,0 +1,32 @@
+[package]
+name = "zk-bot"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "For the author of a proving bot: commit to a module, try a turn, prove it."
+
+[workspace]
+
+[features]
+# Without either: everything but `prove`, and no RISC Zero prover is built.
+cuda = ["prove", "risc0-zkvm/cuda"]
+prove = ["risc0-zkvm/prove"]        # on the CPU alone: only useful to check that it compiles
+
+[dependencies]
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }
+turn-receipt = { path = "../receipt", default-features = false }
+libaw-turn = { path = "../../crates/turn" }
+base64 = "0.22"
+bincode = "1"
+getrandom = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+debug-assertions = false
+
+# arena-abi (libaw-arena) names libaw by its git URL; build it against the same local libaw.
+[patch."https://github.com/collinjackson/libaw"]
+libaw = { path = "../../../libaw/crates/engine" }

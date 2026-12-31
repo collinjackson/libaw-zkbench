@@ -1,0 +1,33 @@
+[package]
+name = "turn-receipt"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Checks a proving bot's receipt against the turn it was asked for. The library, and proof-check: the same as a small HTTP service."
+
+[workspace]
+
+[features]
+default = ["server"]
+server = ["dep:tiny_http"]
+
+[dependencies]
+# No default features: the verifier only, none of the prover's dependencies.
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }
+bincode = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = { version = "0.12", default-features = false, optional = true }
+
+[dev-dependencies]
+base64 = "0.22"
+sha2 = "0.10"
+
+[[bin]]
+name = "proof-check"
+path = "src/main.rs"
+required-features = ["server"]
+
+[profile.release]
+strip = true

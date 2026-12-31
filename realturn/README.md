@@ -74,13 +74,16 @@ Turn 18 on Google Cloud, December 30 and 31, 2026. Logs are in `results/logs`.
 
 All 21 of Greedy's turns in this game, with `fast/` on one L4 (December 31, 2026; turn 18 is the run
 above): 3.3 hours in all, from 36 s to 24:59 a turn, about 227 KB a proof. Logs are in
-`results/logs/game`. The proofs are in battle-lab's `web/proof`, which `demo/` checks.
+`results/logs/game`. The proofs aren't in this repo; `demo/` checks such a set.
 
 Binary Jolt calls its recursion experimental: it "certifies no level" of security. None of its
 proofs are zero-knowledge.
 
 ## Other directories
 
+- `kit/`: for the author of a private bot: commit to a module, then prove the turns Battle Lab asks for. Its own
+  build of the program, pinned to the Arena referee's libaw. **Start there if you have a bot.**
+- `receipt/`: what checks such a proof, as a library and an HTTP service.
 - `fast/`: the same guest with a patched wasmi (`wasmi.patch`: memory that grows in place, whole-word
   loads of aligned data) and one codegen unit. Another program id, in `fast/IMAGE_ID`. Verify
   `results/turn18-fast.proof` with `--image-id $(cat realturn/fast/IMAGE_ID)`.
