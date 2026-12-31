@@ -1,0 +1,29 @@
+image id 20a13d44a2c122891089f928bceb9f6fba089ae1dfe478b252b408f549fa3e2d
+native 0.0695s, 32 actions
+R0VM[503313984] costs {"load":3345554,"input":97592658,"bot":395611426,"query":2301627,"apply":5941637,"hash":57027,"queries":192}
+segments proved: 1244.8s, 254 segments, user cycles 503330660, total cycles 532676608, 428 kHz, receipt 77731684 bytes
+joined into one: 245.6s
+verified in 0.0237s, receipt 229266 bytes
+	Command being timed: "/home/zk/prover-cuda prove /home/zk/w/libaw-zkbench/realturn/fast/real-turn-fast.bin /home/zk/in/t38.bin /home/zk/out/t38.tmp 21"
+	User time (seconds): 1364.43
+	System time (seconds): 137.63
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 24:59.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1116176
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2536
+	Minor (reclaiming a frame) page faults: 48847186
+	Voluntary context switches: 15104
+	Involuntary context switches: 12222
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 117160
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

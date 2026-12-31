@@ -72,6 +72,10 @@ Turn 18 on Google Cloud, December 30 and 31, 2026. Logs are in `results/logs`.
 | RISC Zero, faster interpreter (`fast/`) | one L4 GPU | 10:23 | 1.0 GB, 20.3 GB on the GPU | 226,770 bytes |
 | Binary Jolt, 3 chunks and one root (`binary-jolt/`) | c3-highmem-8, no GPU | 5:10 | 14.4 GB | 619,504 bytes |
 
+All 21 of Greedy's turns in this game, with `fast/` on one L4 (December 31, 2026; turn 18 is the run
+above): 3.3 hours in all, from 36 s to 24:59 a turn, about 227 KB a proof. Logs are in
+`results/logs/game`. The proofs are in battle-lab's `web/proof`, which `demo/` checks.
+
 Binary Jolt calls its recursion experimental: it "certifies no level" of security. None of its
 proofs are zero-knowledge.
 
