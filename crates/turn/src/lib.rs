@@ -25,7 +25,9 @@ use libaw::{fog, sim};
 use libaw_proof::{fnv1a, Rolls};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use wasmi::{Caller, Config, Engine, Extern, Instance, Linker, Module, Store, StoreLimits, StoreLimitsBuilder, TypedFunc};
+use wasmi::{Caller, Config, Engine, Extern, Linker, Module, Store, StoreLimits, StoreLimitsBuilder, TypedFunc};
+
+pub mod real;
 
 #[derive(Serialize, Deserialize)]
 pub struct Input {
@@ -87,10 +89,14 @@ struct Bot {
     engine: Engine,
     fuel: u64,
     clock: fn() -> u64,
-    live: Option<(Store<Ctx>, Instance)>,
 }
 
 const MEMORY: usize = 64 << 20;
+
+/// What a `libaw.ask` costs in fuel: libaw-arena's rates (crates/arena/src/bot.rs `ask_fuel`).
+pub fn ask_fuel(kind: i32, legal: usize, answer_bytes: usize) -> u64 {
+    2_000 + if kind == arena_abi::BASELINE { legal as u64 * 40_000 } else { answer_bytes as u64 * 32 }
+}
 
 impl Bot {
     fn new(wasm: &[u8], fuel: u64, clock: fn() -> u64) -> Result<Bot, String> {
@@ -111,6 +117,13 @@ impl Bot {
                 let t1 = (caller.data().clock)();
                 caller.data_mut().queries += 1;
                 caller.data_mut().query_cycles += t1 - t0;
+                let cost = ask_fuel(kind, caller.data().legal.len(), out.len());
+                let left = caller.get_fuel()?;
+                if left < cost {
+                    caller.set_fuel(0)?;
+                    return Err(wasmi::TrapCode::OutOfFuel.into());
+                }
+                caller.set_fuel(left - cost)?;
                 let mem = caller.get_export("memory").and_then(Extern::into_memory).ok_or_else(|| wasmi::Error::new("no memory export"))?;
                 let alloc = caller.get_export("arena_alloc").and_then(Extern::into_func).ok_or_else(|| wasmi::Error::new("no arena_alloc export"))?;
                 let at = alloc.typed::<i32, i32>(&caller)?.call(&mut caller, out.len() as i32)?;
@@ -118,54 +131,34 @@ impl Bot {
                 Ok(pack(at as u32, out.len() as u32))
             })
             .map_err(|e| e.to_string())?;
-        Ok(Bot { module, linker, engine, fuel, clock, live: None })
+        Ok(Bot { module, linker, engine, fuel, clock })
     }
 
-    fn instance(&mut self, view: State, legal: Vec<Action>) -> Result<(), String> {
-        if let Some((store, _)) = &mut self.live {
-            store.data_mut().view = view;
-            store.data_mut().legal = legal;
-            store.data_mut().queries = 0;
-            return Ok(());
-        }
+    /// One decision, on a fresh instance and one fuel budget that instantiation draws on too, as
+    /// in the arena's sandbox. Returns the action picked (None for a pick outside the legal list),
+    /// or why there is none, fuel used, queries asked and the cycles spent answering them.
+    fn act(&mut self, view: State, legal: Vec<Action>) -> (Result<Option<Action>, String>, u64, u32, u64) {
+        let seat = view.current;
         let limits = StoreLimitsBuilder::new().memory_size(MEMORY).instances(1).tables(4).memories(1).build();
         let mut store = Store::new(&self.engine, Ctx { view, legal, limits, queries: 0, query_cycles: 0, clock: self.clock });
         store.limiter(|c| &mut c.limits);
-        store.set_fuel(self.fuel).map_err(|e| e.to_string())?;
-        let inst = self.linker.instantiate_and_start(&mut store, &self.module).map_err(|e| format!("instantiate: {e}"))?;
-        self.live = Some((store, inst));
-        Ok(())
-    }
-
-    /// One decision; returns the action picked (None for a pick outside the legal list), or why
-    /// there is none, fuel used, queries asked and the cycles spent answering them.
-    fn act(&mut self, view: State, legal: Vec<Action>) -> (Result<Option<Action>, String>, u64, u32, u64) {
-        let seat = view.current;
-        if let Err(e) = self.instance(view, legal) {
-            self.live = None;
-            return (Err(e), 0, 0, 0);
-        }
-        let (store, inst) = self.live.as_mut().unwrap();
-        store.data_mut().query_cycles = 0;
-        let _ = store.set_fuel(self.fuel);
         let res = (|| -> Result<Option<Action>, wasmi::Error> {
-            let pick: TypedFunc<i32, i32> = inst.get_typed_func(&mut *store, "arena_pick")?;
-            let i = pick.call(&mut *store, seat as i32)?;
+            store.set_fuel(self.fuel)?;
+            let inst = self.linker.instantiate_and_start(&mut store, &self.module)?;
+            let pick: TypedFunc<i32, i32> = inst.get_typed_func(&mut store, "arena_pick")?;
+            let i = pick.call(&mut store, seat as i32)?;
             Ok(arena_abi::resolve(&store.data().legal, i))
         })();
         let left = store.get_fuel().unwrap_or(0);
         let (queries, qc) = (store.data().queries, store.data().query_cycles);
-        let used = self.fuel - left;
         let res = res.map_err(|e| {
-            let why = if left == 0 || e.as_trap_code() == Some(wasmi::TrapCode::OutOfFuel) {
+            if left == 0 || e.as_trap_code() == Some(wasmi::TrapCode::OutOfFuel) {
                 "out of fuel".to_string()
             } else {
                 format!("fault: {e}").chars().take(300).collect()
-            };
-            self.live = None; // a trapped instance starts fresh next time
-            why
+            }
         });
-        (res, used, queries, qc)
+        (res, self.fuel - left, queries, qc)
     }
 }
 

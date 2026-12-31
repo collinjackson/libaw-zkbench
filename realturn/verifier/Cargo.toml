@@ -1,0 +1,23 @@
+[package]
+name = "verify-turn"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Verifies a proof of a bot's turn and checks it against the game's public record. Needs no GPU and links no prover."
+
+[workspace]
+
+[dependencies]
+# No default features: the verifier only, none of the prover's dependencies.
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std", "disable-dev-mode"] }
+realturn = { path = "../../crates/realturn" }
+libaw-turn = { path = "../../crates/turn" }
+arena-abi = { path = "../../../libaw-arena/crates/abi" }
+libaw = { path = "../../../libaw/crates/engine" }
+bincode = "1"
+serde_json = "1"
+
+# arena-abi (libaw-arena) names libaw by its git URL; build it against the same local libaw.
+[patch."https://github.com/collinjackson/libaw"]
+libaw = { path = "../../../libaw/crates/engine" }

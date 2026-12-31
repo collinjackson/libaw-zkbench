@@ -1,0 +1,19 @@
+[package]
+name = "realturn"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Replays a public Arena game from its seed and checks one of its turns against a turn proof's journal. No zkVM in it."
+
+[dependencies]
+libaw = { path = "../../../libaw/crates/engine" }
+libaw-turn = { path = "../turn" }
+arena-abi = { path = "../../../libaw-arena/crates/abi" }
+serde_json = "1"
+postcard = { version = "1", features = ["use-std"] }
+sha2 = "0.10"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[dev-dependencies]
+libaw-arena = { path = "../../../libaw-arena/crates/arena" }

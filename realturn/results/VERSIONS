@@ -1,0 +1,4 @@
+libaw 5bc915663174414a5d0bb53558d98351afa5997d
+libaw-arena df82087c0baeacaf461775341696ad4ad8a56df0
+libaw-zkbench: the commit that added this file
+cargo-risczero 3.2.0, risc0-zkvm 3.2.0

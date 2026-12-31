@@ -1,0 +1,49 @@
+diff --git a/crates/binary-jolt-prover/benches/support/continuation/stream.rs b/crates/binary-jolt-prover/benches/support/continuation/stream.rs
+index ed62428b..30b6ec67 100644
+--- a/crates/binary-jolt-prover/benches/support/continuation/stream.rs
++++ b/crates/binary-jolt-prover/benches/support/continuation/stream.rs
+@@ -472,6 +472,8 @@ fn run_options(
+     let routing = Routing::new(&options, row, admission.policy())?;
+     let legacy = options.elf.is_empty();
+     let jeth = options.guest == "jeth";
++    // `file`: any guest, with its public input and expected 32-byte output from files.
++    let file = options.guest == "file";
+     if jeth
+         && (legacy
+             || options.scaled
+@@ -588,6 +590,8 @@ fn run_options(
+             / 2)
+         .to_le_bytes()
+         .to_vec()
++    } else if file {
++        fs::read(options.expected_output.as_ref().ok_or("missing expected output")?)?
+     } else {
+         options.expected()?
+     };
+@@ -604,6 +608,16 @@ fn run_options(
+             memory.max_input_size = std::mem::take(&mut memory.max_untrusted_advice_size);
+         }
+         memory
++    } else if file {
++        MemoryConfig {
++            max_input_size: 1 << 17,
++            max_output_size: 32,
++            max_trusted_advice_size: 0,
++            max_untrusted_advice_size: 0,
++            stack_size: 1 << 20,
++            heap_size: 64 << 20,
++            program_size: None,
++        }
+     } else {
+         MemoryConfig {
+             max_input_size: if legacy {
+@@ -678,6 +692,9 @@ fn run_options(
+         postcard::to_stdvec(&fs::read(
+             options.input_bin.as_ref().ok_or("missing input")?,
+         )?)?
++    } else if file {
++        let bytes = fs::read(options.input_bin.as_ref().ok_or("missing input")?)?;
++        [&(bytes.len() as u64).to_le_bytes()[..], &bytes].concat()
+     } else {
+         words.into_iter().flat_map(u64::to_le_bytes).collect()
+     };

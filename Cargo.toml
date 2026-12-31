@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/proof", "crates/turn"]
+members = ["crates/proof", "crates/turn", "crates/realturn"]
 exclude = ["zkvm"]
 
 [workspace.package]

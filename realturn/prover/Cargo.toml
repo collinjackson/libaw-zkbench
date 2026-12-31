@@ -1,0 +1,22 @@
+[package]
+name = "real-turn-prover"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[features]
+cuda = ["risc0-zkvm/cuda"]
+
+[dependencies]
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["prove", "std"] }
+libaw-turn = { path = "../../crates/turn" }
+bincode = "1"
+serde_json = "1"
+sha2 = "0.10"
+
+# arena-abi (libaw-arena) names libaw by its git URL; build it against the same local libaw.
+[patch."https://github.com/collinjackson/libaw"]
+libaw = { path = "../../../libaw/crates/engine" }
