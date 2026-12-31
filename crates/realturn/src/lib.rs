@@ -1,5 +1,7 @@
 //! A public Arena game (its storyboard: every turn's start position and what happened in it),
 //! replayed from its seed with the two open modules that played it.
+pub mod record;
+
 use arena_abi::view_bytes;
 use libaw::state::State;
 use libaw_turn::real::{play, Dice, Trace};

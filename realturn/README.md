@@ -83,6 +83,11 @@ proofs are zero-knowledge.
 - `results/turn18-hidden.proof`: the module as a salted hash. Pass `-` for the module.
 - `web/`: the RISC Zero verifier as WebAssembly, built in `results/web`, with a Node test. It and the Binary Jolt one also
   accepted the real proof and refused a flipped bit in headless Chrome 159 (not timed there).
+- `demo/`: what a web page needs to check a whole game's turn proofs, as WebAssembly: it replays the
+  game from its public seed on libaw, verifies a proof and compares it with its turn
+  (`test.mjs`: `node test.mjs VERIFIER.wasm GAME.json CLAIM.json PROOF_DIR`). Build it with
+  `cargo build --release --target wasm32-unknown-unknown`. CLAIM is `{"seed", "module", "moves"}`,
+  its moves from `realturn ... --moves OUT.json`.
 - `native/`: the same turn with Greedy compiled to RISC-V, to measure what the interpreter costs.
 - `jit-test/`: whether a guest can run code it wrote to its own memory (it can).
 - `binary-jolt/`: the same program as an RV64IM guest for Binary Jolt, and a patch to its driver.

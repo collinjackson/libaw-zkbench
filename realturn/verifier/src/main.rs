@@ -4,6 +4,7 @@
 // before the turn aren't checked. With the module and --salt, the commitment is opened and checked.
 // TURN counts the record's turns from 0. PROOF is a RISC Zero receipt (bincode).
 use libaw_turn::real::{Journal, ModuleId, FORMAT};
+use realturn::record::{check, proven_events, told};
 use realturn::{read_game, recorded_start, replay, sha};
 use risc0_zkvm::{sha::Digest, Receipt};
 use serde_json::Value;
@@ -13,10 +14,6 @@ use std::time::Instant;
 const IMAGE_ID: &str = include_str!("../../IMAGE_ID");
 
 type Res<T> = Result<T, String>;
-
-fn check(ok: bool, what: &str) -> Res<()> {
-    if ok { Ok(()) } else { Err(what.to_string()) }
-}
 
 /// The proof itself: a genuine receipt of the pinned program with this journal.
 fn receipt(bytes: &[u8], id: &str) -> Res<Journal> {
@@ -33,51 +30,9 @@ fn proven(r: &Receipt, id: &str) -> Res<Journal> {
     Ok(j)
 }
 
-/// The actions as the record's own events tell them, so the two can be compared.
-fn told(game: &Value, k: usize) -> Vec<String> {
-    let mut out: Vec<String> = vec![];
-    for s in game["turns"][k]["steps"].as_array().into_iter().flatten() {
-        out.push(match s["type"].as_str().unwrap_or("") {
-            "move" => format!("move {} {}", s["unit_id"], s["path"]),
-            "fire" => format!("fire {} at {}", s["attacker"]["unit_id"], s["defender"]["at"]),
-            "capture" => format!("capture {}", s["at"]),
-            "build" => format!("build {} at [{},{}]", s["unit"]["kind"], s["unit"]["x"], s["unit"]["y"]),
-            "power" => format!("power super={}", s["super"]),
-            "end" => "end".to_string(),
-            t => format!("{t} {s}"),
-        });
-    }
-    out
-}
-fn proven_events(actions: &[Value]) -> Vec<String> {
-    let mut out = vec![];
-    for a in actions {
-        match a["type"].as_str().unwrap_or("") {
-            "move" => {
-                let path = a["path"].as_array().cloned().unwrap_or_default();
-                if path.len() > 1 {
-                    out.push(format!("move {} {}", a["unit_id"], a["path"]));
-                }
-                match a["then"]["type"].as_str().unwrap_or("") {
-                    "wait" => {}
-                    "attack" => out.push(format!("fire {} at {}", a["unit_id"], a["then"]["target"])),
-                    "capture" => out.push(format!("capture {}", path.last().unwrap_or(&Value::Null))),
-                    t => out.push(format!("{t} {a}")),
-                }
-            }
-            "build" => out.push(format!("build {} at {}", a["unit"], a["at"])),
-            "power" => out.push(format!("power super={}", a["power"] == "S")),
-            "end_turn" => out.push("end".to_string()),
-            t => out.push(format!("{t} {a}")),
-        }
-    }
-    out
-}
-
 /// The journal against the public record: this module, position, dice and actions.
 fn matches(j: &Journal, game: &Value, k: usize, seed: u64, mods: [&[u8]; 2], salt: Option<&[u8]>) -> Res<()> {
     let start = recorded_start(game, k)?;
-    let next = recorded_start(game, k + 1)?;
     check(j.seat == start.current as u32 && j.day == start.day as u32, "the proof is for another turn")?;
     check(j.position_before == sha(&arena_abi::view_bytes(&start)), "the proof starts from another position than the record's")?;
     check(j.view == sha(&arena_abi::view_bytes(&libaw::fog::player_view(&start, start.current))), "the bot was shown another view")?;
@@ -88,14 +43,19 @@ fn matches(j: &Journal, game: &Value, k: usize, seed: u64, mods: [&[u8]; 2], sal
         (ModuleId::SaltedSha256(_), None) => {}
     }
     check(proven_events(&j.actions) == told(game, k), "the proven actions aren't the record's")?;
-    check(j.position_after == sha(&arena_abi::view_bytes(&next)), "the proven turn doesn't end in the record's next position")?;
+    // The game's last turn has no next position in the record: the replay below gives it.
+    if game["turns"][k + 1].is_object() {
+        let next = recorded_start(game, k + 1)?;
+        check(j.position_after == sha(&arena_abi::view_bytes(&next)), "the proven turn doesn't end in the record's next position")?;
+    }
     check(j.strikes == 0, "the turn has strikes")?;
     if mods.iter().any(|m| m.is_empty()) {
         return Ok(());
     }
     // The dice at this point of the game, from replaying it from its seed.
     let turns = replay(game, seed, mods, k)?;
-    check(j.dice_before == format!("{:016x}", turns[k].dice), "the dice aren't the game's")
+    check(j.dice_before == format!("{:016x}", turns[k].dice), "the dice aren't the game's")?;
+    check(j.position_after == turns[k].trace.journal.position_after, "the proven turn ends in another position than the replayed one")
 }
 
 fn main() {
