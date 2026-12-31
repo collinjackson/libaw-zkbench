@@ -1,0 +1,27 @@
+image id abe0d1d60ac26521e4f39b0da8d05133f9e371455b5ca1361c15c58bb7496a22
+native 0.0132s, 3 actions
+R0VM[7274222] costs {"load":1302327,"input":101086,"bot":5513677,"query":4727,"apply":89757,"hash":34725,"queries":6}
+Command terminated by signal 15
+	Command being timed: "/home/zk/prover-cpu prove /home/zk/real-turn.bin /home/zk/in/t1.bin /home/zk/out/cpu-t1.proof 20"
+	User time (seconds): 9480.68
+	System time (seconds): 20.75
+	Percent of CPU this job got: 393%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 40:13.96
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9627788
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 94
+	Minor (reclaiming a frame) page faults: 9552738
+	Voluntary context switches: 3184
+	Involuntary context switches: 103380
+	Swaps: 0
+	File system inputs: 36920
+	File system outputs: 21616
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

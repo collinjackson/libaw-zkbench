@@ -1,0 +1,31 @@
+== t1
+
+running 1 test
+test real_turn_with_hidden_module ... traced in 38.870645143s: 12130190 cycles, padded 16777216 (2^24); output matches the native run
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.88s
+
+	Command being timed: "/home/zk/w/jolt-whiteout/target/release/deps/real_turn_zk-d41fa92927f7e6e8 --nocapture --test-threads 1"
+	User time (seconds): 104.62
+	System time (seconds): 10.18
+	Percent of CPU this job got: 295%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:38.88
+	Maximum resident set size (kbytes): 1239880
+	Exit status: 0
+== t0
+
+running 1 test
+test real_turn_with_hidden_module ... traced in 2.828473544s: 25922653 cycles, padded 33554432 (2^25); output matches the native run
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+
+	Command being timed: "/home/zk/w/jolt-whiteout/target/release/deps/real_turn_zk-d41fa92927f7e6e8 --nocapture --test-threads 1"
+	User time (seconds): 1.64
+	System time (seconds): 1.19
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:02.84
+	Maximum resident set size (kbytes): 2533124
+	Exit status: 0
+WRUN_DONE

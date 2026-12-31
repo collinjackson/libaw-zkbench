@@ -1,0 +1,75 @@
+
+running 1 test
+test real_turn_with_hidden_module ... traced in 1.897424745s: 12130190 cycles, padded 16777216 (2^24); output matches the native run
+
+thread '<unnamed>' (27526) panicked at crates/jolt-prover/tests/real_turn_zk.rs:97:93:
+preprocessing: Verifier(AkitaZk(Whiteout(UnsupportedSchedule("no trusted schedule row for request ScheduleLookupKey { root_accumulated_setup_prefix_len: 0, final_group: PolynomialGroupLayout { num_vars: 28, num_polynomials: 43 }, precommitteds: [GroupCommitPhaseParams { version: 4, group: PolynomialGroupLayout { num_vars: 14, num_polynomials: 1 }, blocks: BlockGeometry { live_ring_elements_per_claim: 32, positions_per_block: 4, live_blocks: 8 }, outer_slice_count: CommitmentSliceCount(8), inner: RoleParams { digits: GadgetDigits { log_basis: 9, num_digits: 8 }, matrix: InnerCommitMatrixParams { output_rank: 1, input_width: 32, security_route: Linf(SisTableKey { policy: Quantum169BitADPS16, table_digest: SisTableDigest([229, 166, 191, 135, 11, 146, 9, 169, 197, 16, 162, 81, 12, 203, 117, 110, 229, 71, 157, 129, 30, 58, 169, 235, 53, 90, 205, 66, 233, 7, 71, 121]), modulus_profile: Q128Offset6A23801F, role: Inner, ring_dimension: 512, coeff_linf_bound: 53477172 }) } }, outer: RoleParams { digits: GadgetDigits { log_basis: 3, num_digits: 43 }, matrix: LinfCommitMatrix { output_rank: 1, input_width: 389, sis_table_key: SisTableKey { policy: Quantum169BitADPS16, table_digest: SisTableDigest([229, 166, 191, 135, 11, 146, 9, 169, 197, 16, 162, 81, 12, 203, 117, 110, 229, 71, 157, 129, 30, 58, 169, 235, 53, 90, 205, 66, 233, 7, 71, 121]), modulus_profile: Q128Offset6A23801F, role: Outer, ring_dimension: 64, coeff_linf_bound: 7 }, role: PhantomData<akita_params::sis::ajtai_key::Outer> } }, blinding_cols: 45 }, GroupCommitPhaseParams { version: 4, group: PolynomialGroupLayout { num_vars: 24, num_polynomials: 1 }, blocks: BlockGeometry { live_ring_elements_per_claim: 16384, positions_per_block: 128, live_blocks: 128 }, outer_slice_count: CommitmentSliceCount(8), inner: RoleParams { digits: GadgetDigits { log_basis: 14, num_digits: 5 }, matrix: InnerCommitMatrixParams { output_rank: 1, input_width: 640, security_route: Linf(SisTableKey { policy: Quantum169BitADPS16, table_digest: SisTableDigest([229, 166, 191, 135, 11, 146, 9, 169, 197, 16, 162, 81, 12, 203, 117, 110, 229, 71, 157, 129, 30, 58, 169, 235, 53, 90, 205, 66, 233, 7, 71, 121]), modulus_profile: Q128Offset6A23801F, role: Inner, ring_dimension: 1024, coeff_linf_bound: 27380416308 }) } }, outer: RoleParams { digits: GadgetDigits { log_basis: 3, num_digits: 43 }, matrix: LinfCommitMatrix { output_rank: 1, input_width: 11053, sis_table_key: SisTableKey { policy: Quantum169BitADPS16, table_digest: SisTableDigest([229, 166, 191, 135, 11, 146, 9, 169, 197, 16, 162, 81, 12, 203, 117, 110, 229, 71, 157, 129, 30, 58, 169, 235, 53, 90, 205, 66, 233, 7, 71, 121]), modulus_profile: Q128Offset6A23801F, role: Outer, ring_dimension: 64, coeff_linf_bound: 7 }, role: PhantomData<akita_params::sis::ajtai_key::Outer> } }, blinding_cols: 45 }] }"))))
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:1871:5
+   3: <core::result::Result<jolt_prover::preprocessing::JoltProverPreprocessing<jolt_akita::scheme::AkitaScheme, jolt_crypto::commitment::NoVectorCommitment<jolt_algebra::solinas::fp128::Fp128<0xffffffffffffffffffffffff95dc7fe1>>>, jolt_prover::error::PreprocessingError>>::expect
+             at /home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:1184:23
+   4: real_turn_zk::real_turn_with_hidden_module::{closure#0}
+             at ./tests/real_turn_zk.rs:97:93
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+thread 'real_turn_with_hidden_module' (27525) panicked at crates/jolt-prover/tests/support/mod.rs:208:10:
+ZK test thread panicked: Any { .. }
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/panicking.rs:679:5
+   1: core::panicking::panic_fmt
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/panicking.rs:80:14
+   2: core::result::unwrap_failed
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:1871:5
+   3: <core::result::Result<(), alloc::boxed::Box<dyn core::any::Any + core::marker::Send>>>::expect
+             at /home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/result.rs:1184:23
+   4: real_turn_zk::support::with_zk_stack::<real_turn_zk::real_turn_with_hidden_module::{closure#0}>
+             at ./tests/support/mod.rs:208:10
+   5: real_turn_zk::real_turn_with_hidden_module
+             at ./tests/real_turn_zk.rs:35:5
+   6: real_turn_zk::real_turn_with_hidden_module::{closure#0}
+             at ./tests/real_turn_zk.rs:34:34
+   7: <real_turn_zk::real_turn_with_hidden_module::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:250:5
+   8: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+FAILED
+
+failures:
+
+failures:
+    real_turn_with_hidden_module
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.75s
+
+Command exited with non-zero status 101
+	Command being timed: "/home/zk/w/jolt-whiteout/target/release/deps/real_turn_zk-d41fa92927f7e6e8 --nocapture --test-threads 1"
+	User time (seconds): 3.36
+	System time (seconds): 1.76
+	Percent of CPU this job got: 136%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.75
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2079832
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 18
+	Minor (reclaiming a frame) page faults: 924596
+	Voluntary context switches: 507
+	Involuntary context switches: 628
+	Swaps: 0
+	File system inputs: 23904
+	File system outputs: 48
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 101
+WP_DONE

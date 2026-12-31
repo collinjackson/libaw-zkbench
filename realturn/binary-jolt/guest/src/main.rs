@@ -16,7 +16,10 @@ use linked_list_allocator::Heap;
 use sha2::{Digest, Sha256};
 
 const INPUT: usize = 0x7ffc_0000;
-const OUTPUT: usize = 0x7ffe_0000;
+/// With `advice` (max_untrusted_advice_size: 128 KiB, max_input_size: 32) the same bytes arrive as
+/// advice, which starts where the input did; recursion allows 32 KiB of public input at most.
+/// The journal hashes them either way.
+const OUTPUT: usize = if cfg!(feature = "advice") { 0x7ffe_0020 } else { 0x7ffe_0000 };
 const HEAP_BYTES: usize = 64 << 20;
 
 extern "C" {
@@ -66,7 +69,7 @@ extern "C" fn guest_main() -> ! {
     let input = unsafe {
         (*ALLOC.0.get()).init(((addr_of!(__stack_top) as usize + 15) & !15) as *mut u8, HEAP_BYTES);
         let n = read_volatile(INPUT as *const u64) as usize;
-        assert!(n <= OUTPUT - INPUT - 8);
+        assert!(n <= (128 << 10) - 8);
         core::slice::from_raw_parts((INPUT + 8) as *const u8, n)
     };
     let d = libaw_turn::real::decode(input).expect("a malformed input");

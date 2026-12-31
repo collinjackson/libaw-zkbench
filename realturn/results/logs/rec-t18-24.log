@@ -1,0 +1,45 @@
+total 6332
+-rw-rw-r-- 1 zk zk    1610 Dec 31 08:15 build.json
+-rw-rw-r-- 1 zk zk     191 Dec 31 08:15 key.bin
+-rw-rw-r-- 1 zk zk     668 Dec 31 08:15 manifest.json
+-rw-rw-r-- 1 zk zk 6416936 Dec 31 08:15 node.elf
+-rw-rw-r-- 1 zk zk   51964 Dec 31 08:15 traps.json
+{"cycles":16777216,"elapsed_seconds":252.20809197,"end_cycle":16777216,"index":0,"kind":"chunk","proof_bytes":518808,"prove_seconds":22.765761407,"verify_seconds":0.010320112}
+{"cycles":16777216,"elapsed_seconds":252.208188086,"end_cycle":33554432,"index":1,"kind":"chunk","proof_bytes":473480,"prove_seconds":25.566261029,"verify_seconds":0.014895004}
+{"cycles":16777216,"elapsed_seconds":252.2082045,"end_cycle":50331648,"index":2,"kind":"chunk","proof_bytes":473096,"prove_seconds":25.355369986,"verify_seconds":0.015221805}
+{"cycles":16777216,"elapsed_seconds":252.208222123,"end_cycle":67108864,"index":3,"kind":"chunk","proof_bytes":471208,"prove_seconds":25.589918773,"verify_seconds":0.015405081}
+{"cycles":16777216,"elapsed_seconds":252.208237603,"end_cycle":83886080,"index":4,"kind":"chunk","proof_bytes":472744,"prove_seconds":25.287392524,"verify_seconds":0.015530412}
+{"cycles":16777216,"elapsed_seconds":252.208254217,"end_cycle":100663296,"index":5,"kind":"chunk","proof_bytes":471240,"prove_seconds":25.322361808,"verify_seconds":0.01544842}
+{"cycles":16777216,"elapsed_seconds":252.208270621,"end_cycle":117440512,"index":6,"kind":"chunk","proof_bytes":470776,"prove_seconds":25.347945623,"verify_seconds":0.014958422}
+{"cycles":16777216,"elapsed_seconds":252.208286213,"end_cycle":134217728,"index":7,"kind":"chunk","proof_bytes":473752,"prove_seconds":25.355367784,"verify_seconds":0.015620069}
+{"cycles":16777216,"elapsed_seconds":252.208302346,"end_cycle":150994944,"index":8,"kind":"chunk","proof_bytes":472208,"prove_seconds":25.435942066,"verify_seconds":0.015393505}
+{"cycles":14031263,"elapsed_seconds":252.208317514,"end_cycle":165026207,"index":9,"kind":"chunk","proof_bytes":455384,"prove_seconds":21.635692373,"verify_seconds":0.00939357}
+{"attempt_seconds":70.300183763,"children":4,"elapsed_seconds":322.64239752,"error":null,"expanded_rows":36479591,"failed_phase":null,"frame_bytes":641992,"interval":[0,4],"kind":"node","level":1,"proof_bytes":634984,"prove_seconds":67.500499703,"rows_lower_bound":false,"verified":true,"verify_seconds":0.018493009}
+{"attempt_seconds":70.388000026,"children":4,"elapsed_seconds":393.030525528,"error":null,"expanded_rows":37393068,"failed_phase":null,"frame_bytes":649432,"interval":[4,8],"kind":"node","level":1,"proof_bytes":637536,"prove_seconds":68.205868325,"rows_lower_bound":false,"verified":true,"verify_seconds":0.018419979}
+{"attempt_seconds":35.938676892,"children":2,"elapsed_seconds":428.969327765,"error":null,"expanded_rows":18258078,"failed_phase":null,"frame_bytes":612152,"interval":[8,10],"kind":"node","level":1,"proof_bytes":605144,"prove_seconds":34.628985265,"rows_lower_bound":false,"verified":true,"verify_seconds":0.0182644}
+{"attempt_seconds":78.009296735,"children":3,"elapsed_seconds":506.978736967,"error":null,"expanded_rows":42001363,"failed_phase":null,"frame_bytes":629184,"interval":[0,10],"kind":"node","level":2,"proof_bytes":627064,"prove_seconds":75.501194456,"rows_lower_bound":false,"verified":true,"verify_seconds":0.018678495}
+{"chunk_admission":"continuations(256)","chunk_cap":256,"chunk_prove_seconds_sum":247.662013373,"chunk_seconds":250.976972132,"chunks":10,"configuration_mask":19,"cycles":165026207,"elf_sha256":"5ac14b7426acaefbd797fd20f65a5826c14336175a094f10906788bb0e04caab","flat_verify_seconds":0.131961842,"kind":"summary","levels":[{"failed_attempts":0,"level":1,"nodes":3,"seconds":176.62686068099998},{"failed_attempts":0,"level":2,"nodes":1,"seconds":78.009296735}],"log_t":24,"node_admission":"release","node_guest_build_seconds":1.052385279,"node_load_seconds":1.231360245,"peak_rss_bytes":18161082368,"recursion_seconds":254.636563259,"root_expanded_rows":42001363,"root_frame_bytes":629184,"root_verified":true,"root_verify_seconds_1_thread":0.017532401,"root_verify_seconds_1_thread_all":[0.017486813,0.017486882,0.017532401,0.017579965,0.017898125],"threads":8,"total_seconds":506.997285039}
+	Command being timed: "target/release/examples/prove_program --threads 8 --node-guest /home/zk/node --log-t 24 --chunk-cap 256 --configuration-mask 19 --advice /home/zk/in/t18.adv --expected /home/zk/in/t18.bin.journal.sha256 --max-input 32 --max-output 32 --max-advice 131072 --stack 1048576 --heap 67108864 --output /home/zk/out/rec-t18 /home/zk/in/rt64a.elf"
+	User time (seconds): 3616.80
+	System time (seconds): 79.01
+	Percent of CPU this job got: 726%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:28.66
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 17735432
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 32162031
+	Voluntary context switches: 279516
+	Involuntary context switches: 137661
+	Swaps: 0
+	File system inputs: 8
+	File system outputs: 14480
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+RT_DONE

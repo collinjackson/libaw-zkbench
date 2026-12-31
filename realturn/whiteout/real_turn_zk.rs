@@ -15,6 +15,7 @@ use jolt_akita::{
     zk::{AkitaZkScheduleArtifacts, AkitaZkVerifierSetup, CompletionMode, DEFAULT_CUT_LEVEL},
     AkitaChunkProfile, AkitaField, AkitaScheduleArtifacts,
 };
+use jolt_host::JoltProgramSource;
 use jolt_host::Program;
 use jolt_program::{
     execution::{ExecutionBackend, TraceInputs},

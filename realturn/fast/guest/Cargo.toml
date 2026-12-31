@@ -1,0 +1,27 @@
+[package]
+name = "real-turn-fast"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["std"] }
+libaw-turn = { path = "../../../crates/turn" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# arena-abi (libaw-arena) names libaw by its git URL; build it against the same local libaw.
+[patch."https://github.com/collinjackson/libaw"]
+libaw = { path = "../../../../libaw/crates/engine" }
+
+# wasmi and wasmi_core 2.0.6 from crates.io with ../wasmi.patch.
+[patch.crates-io]
+wasmi = { path = "../../../../wasmi-fast/wasmi" }
+wasmi_core = { path = "../../../../wasmi-fast/wasmi_core" }

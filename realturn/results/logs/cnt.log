@@ -1,0 +1,6 @@
+   Compiling jolt-turn-verifier v0.1.0 (/home/zk/w/libaw-zkbench/realturn/binary-jolt/vdbg)
+    Finished `release` profile [optimized] target(s) in 1m 14s
+F128 multiplications [as counted: 4 kinds]: [404061, 0, 0, 0]
+ok   accepted: root 619504 bytes, 1201634 with the first chunk's request and keys, 15 ms (3 chunks)
+RESULT: OK
+CNT_DONE

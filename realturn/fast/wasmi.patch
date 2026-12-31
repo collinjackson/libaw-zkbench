@@ -1,0 +1,95 @@
+diff --git a/wasmi/src/engine/executor/handler/state.rs b/wasmi/src/engine/executor/handler/state.rs
+index f847600..5b7f07a 100644
+--- a/wasmi/src/engine/executor/handler/state.rs
++++ b/wasmi/src/engine/executor/handler/state.rs
+@@ -473,6 +473,21 @@ impl Ip {
+                 let src = self.0.value;
+                 let dst = buffer.as_mut_ptr();
+                 let len = buffer.len();
++                #[cfg(target_arch = "riscv32")]
++                if len % 4 == 0 && src.addr() % 4 == 0 {
++                    // riscv32 loads unaligned words byte by byte, so load aligned ones with `lw`
++                    // (in assembly, or the compiler merges both paths into the byte loads).
++                    for i in 0..len / 4 {
++                        // SAFETY: as below, and `src` is aligned for `u32`.
++                        unsafe {
++                            let word: u32;
++                            core::arch::asm!("lw {}, 0({})", out(reg) word, in(reg) src.add(4 * i), options(nostack, readonly, pure));
++                            dst.add(4 * i).cast::<u32>().write_unaligned(word);
++                        }
++                    }
++                    self.0 = unsafe { self.0.add(len) };
++                    return Ok(());
++                }
+                 unsafe { ptr::copy_nonoverlapping(src, dst, len) };
+                 self.0 = unsafe { self.0.add(len) };
+                 Ok(())
+diff --git a/wasmi_core/src/memory/access.rs b/wasmi_core/src/memory/access.rs
+index a66ba1b..1cb9036 100644
+--- a/wasmi_core/src/memory/access.rs
++++ b/wasmi_core/src/memory/access.rs
+@@ -89,6 +89,21 @@ impl<const N: usize> LoadInto for [u8; N] {
+             .and_then(|slice| slice.get(..N))
+             .and_then(|slice| slice.try_into().ok())
+             .ok_or(TrapCode::MemoryOutOfBounds)?;
++        #[cfg(target_arch = "riscv32")]
++        if N % 4 == 0 && slice.as_ptr().addr() % 4 == 0 {
++            // riscv32 loads unaligned words byte by byte, so load aligned ones with `lw` (in
++            // assembly, or the compiler merges both paths into the byte loads).
++            for i in 0..N / 4 {
++                // SAFETY: word `i` lies within the `N` bytes of `slice`, which is aligned for `u32`,
++                //         and within `self`.
++                unsafe {
++                    let word: u32;
++                    core::arch::asm!("lw {}, 0({})", out(reg) word, in(reg) slice.as_ptr().add(4 * i), options(nostack, readonly, pure));
++                    self.as_mut_ptr().add(4 * i).cast::<u32>().write_unaligned(word);
++                }
++            }
++            return Ok(());
++        }
+         *self = *slice;
+         Ok(())
+     }
+@@ -112,6 +127,17 @@ impl<const N: usize> StoreFrom for [u8; N] {
+             .and_then(|slice| slice.get_mut(..N))
+             .and_then(|slice| slice.try_into().ok())
+             .ok_or(TrapCode::MemoryOutOfBounds)?;
++        #[cfg(target_arch = "riscv32")]
++        if N % 4 == 0 && slice.as_ptr().addr() % 4 == 0 {
++            for i in 0..N / 4 {
++                // SAFETY: as in `load_into`, with the roles swapped.
++                unsafe {
++                    let word = self.as_ptr().add(4 * i).cast::<u32>().read_unaligned();
++                    core::arch::asm!("sw {}, 0({})", in(reg) word, in(reg) slice.as_mut_ptr().add(4 * i), options(nostack));
++                }
++            }
++            return Ok(());
++        }
+         *slice = *self;
+         Ok(())
+     }
+diff --git a/wasmi_core/src/memory/buffer.rs b/wasmi_core/src/memory/buffer.rs
+index 66534a2..1c7cf36 100644
+--- a/wasmi_core/src/memory/buffer.rs
++++ b/wasmi_core/src/memory/buffer.rs
+@@ -92,7 +92,10 @@ impl ByteBuffer {
+         if size == 0 {
+             return Ok(Vec::new());
+         }
+-        let Ok(layout) = Layout::array::<u8>(size) else {
++        // Room to grow in place. In a zkVM guest, memory is zero at the start, the allocator never
++        // reuses it, and untouched pages cost nothing.
++        let capacity = size.saturating_add(4 << 20);
++        let Ok(layout) = Layout::array::<u8>(capacity) else {
+             return Err(MemoryError::OutOfSystemMemory);
+         };
+         // Safety: `layout` has a non-zero size.
+@@ -102,7 +105,7 @@ impl ByteBuffer {
+         }
+         // Safety: `ptr` was allocated by the global allocator with the layout of
+         //         `[u8; size]` and all `size` bytes are initialized to zero.
+-        Ok(unsafe { Vec::from_raw_parts(ptr, size, size) })
++        Ok(unsafe { Vec::from_raw_parts(ptr, size, capacity) })
+     }
+ 
+     /// Creates a new static byte buffer with the given `size` in bytes.

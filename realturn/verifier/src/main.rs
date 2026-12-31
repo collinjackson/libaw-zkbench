@@ -1,5 +1,7 @@
 // Verifies a proof of one bot turn against the game's public record.
 //   verify-turn PROOF GAME.json TURN SEED SEAT1.wasm SEAT2.wasm [--image-id HEX] [--salt HEX] [--tamper]
+// Give - for a module you don't have (a hidden one): the game then can't be replayed, so the dice
+// before the turn aren't checked. With the module and --salt, the commitment is opened and checked.
 // TURN counts the record's turns from 0. PROOF is a RISC Zero receipt (bincode).
 use libaw_turn::real::{Journal, ModuleId, FORMAT};
 use realturn::{read_game, recorded_start, replay, sha};
@@ -83,14 +85,17 @@ fn matches(j: &Journal, game: &Value, k: usize, seed: u64, mods: [&[u8]; 2], sal
     match (&j.module, salt) {
         (ModuleId::Sha256(h), _) => check(*h == sha(mods[seat]), "the proof is for another module")?,
         (ModuleId::SaltedSha256(h), Some(s)) => check(*h == sha(&[s, mods[seat]].concat()), "the commitment isn't to this module and salt")?,
-        (ModuleId::SaltedSha256(h), None) => println!("note  the module is hidden: the proof names only its commitment {h}"),
+        (ModuleId::SaltedSha256(_), None) => {}
     }
     check(proven_events(&j.actions) == told(game, k), "the proven actions aren't the record's")?;
     check(j.position_after == sha(&arena_abi::view_bytes(&next)), "the proven turn doesn't end in the record's next position")?;
+    check(j.strikes == 0, "the turn has strikes")?;
+    if mods.iter().any(|m| m.is_empty()) {
+        return Ok(());
+    }
     // The dice at this point of the game, from replaying it from its seed.
     let turns = replay(game, seed, mods, k)?;
-    check(j.dice_before == format!("{:016x}", turns[k].dice), "the dice aren't the game's")?;
-    check(j.strikes == 0, "the turn has strikes")
+    check(j.dice_before == format!("{:016x}", turns[k].dice), "the dice aren't the game's")
 }
 
 fn main() {
@@ -102,14 +107,19 @@ fn main() {
     let bytes = std::fs::read(&a[0]).unwrap();
     let game = read_game(&std::fs::read(&a[1]).unwrap()).unwrap();
     let (k, seed): (usize, u64) = (a[2].parse().unwrap(), a[3].parse().unwrap());
-    let mods = [std::fs::read(&a[4]).unwrap(), std::fs::read(&a[5]).unwrap()];
+    let read = |p: &str| if p == "-" { vec![] } else { std::fs::read(p).unwrap() };
+    let mods = [read(&a[4]), read(&a[5])];
     let mods = [&mods[0][..], &mods[1][..]];
 
     let t = Instant::now();
     let j = receipt(&bytes, &id).unwrap_or_else(|e| die(&e));
     println!("ok    the proof verifies ({} bytes, {:.1} ms) for program {}", bytes.len(), t.elapsed().as_secs_f64() * 1e3, id.trim());
+    if let (ModuleId::SaltedSha256(h), None) = (&j.module, &salt) {
+        println!("note  the module is hidden: the proof names only its commitment {h}");
+    }
     matches(&j, &game, k, seed, mods, salt.as_deref()).unwrap_or_else(|e| die(&e));
-    println!("ok    module, position, view, dice, {} actions and the position after all match the public record (day {}, seat {})", j.actions.len(), j.day, j.seat);
+    let what = if mods.iter().any(|m| m.is_empty()) { "position, view" } else { "module, position, view, dice" };
+    println!("ok    {what}, {} actions and the position after all match the public record (day {}, seat {})", j.actions.len(), j.day, j.seat);
     if tamper {
         tampering(&bytes, &id, &j, &game, k, seed, mods, salt.as_deref());
     }
@@ -154,11 +164,12 @@ fn tampering(bytes: &[u8], id: &str, j: &Journal, game: &Value, k: usize, seed: 
     fails("another program's id", receipt(bytes, std::str::from_utf8(&other).unwrap()).map(|_| ()));
     let seat = recorded_start(game, k).map(|s| s.players.iter().position(|p| p.id == s.current).unwrap()).unwrap();
     let mut m = mods[seat].to_vec();
-    let last = m.len() - 1;
-    m[last] ^= 1;
+    if let Some(b) = m.last_mut() {
+        *b ^= 1;
+    }
     let mut changed = mods;
     changed[seat] = &m;
-    if matches!(j.module, ModuleId::Sha256(_)) || salt.is_some() {
+    if !m.is_empty() && (matches!(j.module, ModuleId::Sha256(_)) || salt.is_some()) {
         fails("the module with one byte changed", matches(j, game, k, seed, changed, salt));
     }
     fails("the proof offered for another turn of the same seat", matches(j, game, k + 2, seed, mods, salt));

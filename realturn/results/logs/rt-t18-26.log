@@ -1,0 +1,35 @@
+total 6332
+-rw-rw-r-- 1 zk zk    1610 Dec 31 08:15 build.json
+-rw-rw-r-- 1 zk zk     191 Dec 31 08:15 key.bin
+-rw-rw-r-- 1 zk zk     668 Dec 31 08:15 manifest.json
+-rw-rw-r-- 1 zk zk 6416936 Dec 31 08:15 node.elf
+-rw-rw-r-- 1 zk zk   51964 Dec 31 08:15 traps.json
+{"cycles":67108864,"elapsed_seconds":254.361742811,"end_cycle":67108864,"index":0,"kind":"chunk","proof_bytes":579080,"prove_seconds":97.693464963,"verify_seconds":0.011774884}
+{"cycles":67108864,"elapsed_seconds":254.361867535,"end_cycle":134217728,"index":1,"kind":"chunk","proof_bytes":517160,"prove_seconds":99.852376979,"verify_seconds":0.015095219}
+{"cycles":30808479,"elapsed_seconds":254.361886137,"end_cycle":165026207,"index":2,"kind":"chunk","proof_bytes":503560,"prove_seconds":51.620947198,"verify_seconds":0.010881395}
+{"attempt_seconds":53.871558717,"children":3,"elapsed_seconds":308.27565055,"error":null,"expanded_rows":31096446,"failed_phase":null,"frame_bytes":619504,"interval":[0,3],"kind":"node","level":1,"proof_bytes":617384,"prove_seconds":52.2962071,"rows_lower_bound":false,"verified":true,"verify_seconds":0.01815095}
+{"chunk_admission":"continuations(256)","chunk_cap":256,"chunk_prove_seconds_sum":249.16678914,"chunk_seconds":253.131739999,"chunks":3,"configuration_mask":19,"cycles":165026207,"elf_sha256":"5ac14b7426acaefbd797fd20f65a5826c14336175a094f10906788bb0e04caab","flat_verify_seconds":0.040335883,"kind":"summary","levels":[{"failed_attempts":0,"level":1,"nodes":1,"seconds":53.871558717}],"log_t":26,"node_admission":"release","node_guest_build_seconds":1.050420388,"node_load_seconds":1.230161392,"peak_rss_bytes":14351302656,"recursion_seconds":53.871603443,"root_expanded_rows":31096446,"root_frame_bytes":619504,"root_verified":true,"root_verify_seconds_1_thread":0.016799058,"root_verify_seconds_1_thread_all":[0.016779278,0.016786102,0.016799058,0.016890461,0.017182704],"threads":8,"total_seconds":308.293382862}
+	Command being timed: "target/release/examples/prove_program --threads 8 --node-guest /home/zk/node --log-t 26 --chunk-cap 256 --configuration-mask 19 --advice /home/zk/in/t18.adv --expected /home/zk/in/t18.bin.journal.sha256 --max-input 32 --max-output 32 --max-advice 131072 --stack 1048576 --heap 67108864 --output /home/zk/out/rec-t18 /home/zk/in/rt64a.elf"
+	User time (seconds): 2226.85
+	System time (seconds): 50.41
+	Percent of CPU this job got: 735%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:09.81
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 14014944
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 20142317
+	Voluntary context switches: 92108
+	Involuntary context switches: 49440
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 5256
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+RT_DONE

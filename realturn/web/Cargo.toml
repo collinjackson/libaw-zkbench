@@ -1,0 +1,23 @@
+[package]
+name = "turn-verifier-web"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "The receipt check of ../verifier as a WebAssembly module for a web page."
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+risc0-zkvm = { version = "=3.2.0", default-features = false, features = ["disable-dev-mode"] }
+bincode = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

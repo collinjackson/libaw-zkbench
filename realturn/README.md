@@ -61,9 +61,43 @@ the three checkouts: `cargo risczero build --manifest-path libaw-zkbench/realtur
 `realturn GAME SEED SEAT1.wasm SEAT2.wasm --input K INPUT.bin` (`crates/realturn`) writes turn K's
 input. The prover links LGPL-3.0 `malachite`; the verifier and guest don't.
 
+## Measured
+
+Turn 18 on Google Cloud, December 30 and 31, 2026. Logs are in `results/logs`.
+
+| Run | Machine | Time | Peak RAM | Proof |
+|---|---|---|---|---|
+| RISC Zero (`guest/`) | one L4 GPU | 18:08 | 0.9 GB, 11.2 GB on the GPU | 226,770 bytes |
+| RISC Zero, hidden module | the same, busy with builds | 20:58 | not recorded | 226,784 bytes |
+| RISC Zero, faster interpreter (`fast/`) | one L4 GPU | 10:23 | 1.0 GB, 20.3 GB on the GPU | 226,770 bytes |
+| Binary Jolt, 3 chunks and one root (`binary-jolt/`) | c3-highmem-8, no GPU | 5:10 | 14.4 GB | 619,504 bytes |
+
+Binary Jolt calls its recursion experimental: it "certifies no level" of security. None of its
+proofs are zero-knowledge.
+
 ## Other directories
 
+- `fast/`: the same guest with a patched wasmi (`wasmi.patch`: memory that grows in place, whole-word
+  loads of aligned data) and one codegen unit. Another program id, in `fast/IMAGE_ID`. Verify
+  `results/turn18-fast.proof` with `--image-id $(cat realturn/fast/IMAGE_ID)`.
+- `results/turn18-hidden.proof`: the module as a salted hash. Pass `-` for the module.
+- `web/`: the RISC Zero verifier as WebAssembly, built in `results/web`, with a Node test. It and the Binary Jolt one also
+  accepted the real proof and refused a flipped bit in headless Chrome 159 (not timed there).
 - `native/`: the same turn with Greedy compiled to RISC-V, to measure what the interpreter costs.
 - `jit-test/`: whether a guest can run code it wrote to its own memory (it can).
 - `binary-jolt/`: the same program as an RV64IM guest for Binary Jolt, and a patch to its driver.
-- `whiteout/`: a hidden module on Jolt's unmerged Whiteout branch. Experimental.
+  `verify/` checks the proofs apart from the prover, natively and as WebAssembly (`web-test.mjs`),
+  with tampered copies. The WebAssembly has to be `wasm64-unknown-unknown`: a wasm32 build refuses
+  valid proofs. `verify/PINS` came from a run of the prover on `build.sh`'s ELF.
+- `whiteout/`: a hidden module on Jolt's unmerged pull request #2657. Experimental. The guest runs
+  there, but there is no proof: the branch has no parameter schedule for this shape.
+
+`binary-jolt/` expects a clone of a16z/binary-jolt at c11c8ebb, with `driver.patch`, next to
+libaw-zkbench. To prove with it (`ADVICE=1 UNALIGNED=1 ./build.sh OUT.elf` builds the guest):
+
+    prove_block build-node-guest --chunk-cap 256 NODE
+    prove_program --threads 8 --node-guest NODE --log-t 26 --configuration-mask 19 \
+        --advice INPUT --expected OUTPUT.sha256 --max-input 32 --max-output 32 \
+        --max-advice 131072 --stack 1048576 --heap 67108864 --output DIR OUT.elf
+
+INPUT is a turn's input with its length in front, as a little-endian u64.

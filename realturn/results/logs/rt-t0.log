@@ -1,0 +1,177 @@
+ Downloading crates ...
+  Downloaded thiserror v2.0.20
+  Downloaded zeroize_derive v1.4.3
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded cc v1.10.0
+  Downloaded zeroize v1.8.2
+  Downloaded thiserror-impl v2.0.20
+  Downloaded syn v3.0.9
+  Downloaded libc v0.2.190
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cfg-if v1.0.4
+  Downloaded getopts v0.2.24
+  Downloaded memchr v2.8.3
+  Downloaded hashbrown v0.17.1
+  Downloaded libc v0.2.189
+  Downloaded rustc-literal-escaper v0.0.8
+   Compiling compiler_builtins v0.1.160 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling libc v0.2.189
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling autocfg v1.5.0
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling thiserror v2.0.20
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling zerocopy v0.8.40
+   Compiling typenum v1.20.1
+   Compiling cc v1.10.0
+   Compiling version_check v0.9.5
+   Compiling num-traits v0.2.19
+   Compiling rand_core v0.6.4
+   Compiling generic-array v0.14.7
+   Compiling cfg-if v1.0.5
+   Compiling const-oid v0.10.2
+   Compiling heck v0.5.0
+   Compiling syn v2.0.119
+   Compiling syn v3.0.9
+   Compiling keccak v0.2.2
+   Compiling jolt-utils v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-platform v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling hybrid-array v0.4.15
+   Compiling sponge-cursor v0.1.0
+   Compiling allocative v0.4.0
+   Compiling linktime-proc-macro v0.2.3
+   Compiling crypto-common v0.2.2
+   Compiling jolt-algebra v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling block-buffer v0.12.0
+   Compiling num-integer v0.1.47
+   Compiling digest v0.11.3
+   Compiling shake v0.1.0
+   Compiling sha3 v0.12.0
+   Compiling crypto-common v0.1.7
+   Compiling pin-project-lite v0.2.19
+   Compiling tracing-core v0.1.36
+   Compiling digest v0.10.7
+   Compiling num-bigint v0.4.6
+   Compiling arrayvec v0.7.6
+   Compiling crossbeam-utils v0.8.21
+   Compiling virtue v0.0.18
+   Compiling link-section v0.19.4
+   Compiling crossbeam-epoch v0.9.20
+   Compiling ctor v1.0.14
+   Compiling bincode_derive v2.0.1
+   Compiling rayon-core v1.13.0
+   Compiling crossbeam-deque v0.8.6
+   Compiling bytemuck v1.25.2
+   Compiling unty v0.0.4
+   Compiling binary-jolt-xbigint v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-xbigint)
+   Compiling either v1.15.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling rayon v1.12.0
+   Compiling zeroize_derive v1.4.3
+   Compiling tracing-attributes v0.1.31
+   Compiling ark-serialize-derive v0.5.0 (https://github.com/a16z/arkworks-algebra?branch=dev%2Ftwist-shout#b8f0f512)
+   Compiling strum_macros v0.28.0
+   Compiling rand_chacha v0.3.1
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.20
+   Compiling rand v0.8.7
+   Compiling zeroize v1.8.2
+   Compiling spongefish v0.8.0
+   Compiling allocative_derive v0.4.0
+   Compiling derive_more-impl v2.1.1
+   Compiling tracing v0.1.44
+   Compiling ark-std v0.5.0
+   Compiling ark-serialize v0.5.0 (https://github.com/a16z/arkworks-algebra?branch=dev%2Ftwist-shout#b8f0f512)
+   Compiling jolt-claims-derive v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-verifier-derive v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling strum v0.28.0
+   Compiling derive_more v2.1.1
+   Compiling jolt-riscv v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling common v0.2.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling bincode v2.0.1
+   Compiling jolt-field v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-claim-expr v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-transcript v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-r1cs v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-poly v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling binary-jolt-integer v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-integer)
+   Compiling jolt-crypto v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-sumcheck v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-openings v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling binary-jolt-transcript v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-transcript)
+   Compiling binary-jolt-keccak-gkr v0.2.0 (/home/zk/j/binary-jolt/crates/binary-jolt-keccak-gkr)
+   Compiling binary-jolt-keccak v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-keccak)
+   Compiling jolt-lookup-tables v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-protocol-traits v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-program v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling binary-jolt-isa v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-isa)
+   Compiling binary-jolt-arith v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-arith)
+   Compiling jolt-claims v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling rustc-std-workspace-core v1.99.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling memchr v2.8.3
+   Compiling adler2 v2.0.1
+   Compiling unwind v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling jolt-zk v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling jolt-verifier v0.1.0 (https://github.com/a16z/jolt?branch=extension-points#853ab604)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_unwind v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling panic_abort v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling gimli v0.34.0
+   Compiling std_detect v0.1.5 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.1
+   Compiling addr2line v0.27.1
+   Compiling binary-jolt-verifier v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-verifier)
+   Compiling proc_macro v0.0.0 (/home/zk/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling binary-jolt-census-layout v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-keccak/rv-census/layout)
+   Compiling keccak-rv-verifier-guest v0.1.0 (/home/zk/j/binary-jolt/crates/binary-jolt-keccak/rv-census/guest)
+    Finished `release` profile [optimized] target(s) in 2m 31s
+{"build_record_sha256":"927338eb7157f91a515cb2d980c45d588d3f01976ee23d7c52514f6b45039dbe","chunk_cap":256,"elapsed_seconds":160.346700236,"elf_sha256":"9141d180b44e2cb22fa7b6becbd4b8a71c2fc48a0afc2739c971d3365d0c83be","format_epoch":1,"key_sha256":"8cda89d9731c730eaa3453c7f2f47cd08c1a5a3af909c0e4ab14891f7b59690f","kind":"node_guest","node_descriptor_digest":"fdad23e64a931031f97f9e9f903f32e514276e6f1477125f4383d90c15187626","node_key_digest":"8fa4f452bae3ceb8e9413ef86110b7d2206e63b75bb044511dc5f7593cb34bf4","output":"/home/zk/node","traps_sha256":"bbe498a6cd63d198c5d504848f4794c66ad184faefc862ec3862d972e1a060dd"}
+total 6332
+-rw-rw-r-- 1 zk zk    1610 Dec 31 08:15 build.json
+-rw-rw-r-- 1 zk zk     191 Dec 31 08:15 key.bin
+-rw-rw-r-- 1 zk zk     668 Dec 31 08:15 manifest.json
+-rw-rw-r-- 1 zk zk 6416936 Dec 31 08:15 node.elf
+-rw-rw-r-- 1 zk zk   51964 Dec 31 08:15 traps.json
+{"cycles":4194304,"elapsed_seconds":37.527041428,"end_cycle":4194304,"index":0,"kind":"chunk","proof_bytes":459760,"prove_seconds":7.964793086,"verify_seconds":0.011388061}
+{"cycles":4194304,"elapsed_seconds":37.527147694,"end_cycle":8388608,"index":1,"kind":"chunk","proof_bytes":411544,"prove_seconds":10.153809257,"verify_seconds":0.011533596}
+{"cycles":4194304,"elapsed_seconds":37.527165439,"end_cycle":12582912,"index":2,"kind":"chunk","proof_bytes":405216,"prove_seconds":10.81665862,"verify_seconds":0.011814505}
+{"cycles":3343176,"elapsed_seconds":37.52718147,"end_cycle":15926088,"index":3,"kind":"chunk","proof_bytes":409152,"prove_seconds":6.241145653,"verify_seconds":0.008107152}
+{"attempt_seconds":55.104778558,"children":4,"elapsed_seconds":92.676525886,"error":null,"expanded_rows":29678941,"failed_phase":null,"frame_bytes":627584,"interval":[0,4],"kind":"node","level":1,"proof_bytes":625464,"prove_seconds":53.388252811,"rows_lower_bound":false,"verified":true,"verify_seconds":0.018038677}
+{"chunk_admission":"continuations(256)","chunk_cap":256,"chunk_prove_seconds_sum":35.176406615999994,"chunk_seconds":36.251962072,"chunks":4,"configuration_mask":19,"cycles":15926088,"elf_sha256":"5ac14b7426acaefbd797fd20f65a5826c14336175a094f10906788bb0e04caab","flat_verify_seconds":0.042561376,"kind":"summary","levels":[{"failed_attempts":0,"level":1,"nodes":1,"seconds":55.104778558}],"log_t":22,"node_admission":"release","node_guest_build_seconds":1.057261107,"node_load_seconds":1.275233182,"peak_rss_bytes":8813957120,"recursion_seconds":55.104821739,"root_expanded_rows":29678941,"root_frame_bytes":627584,"root_verified":true,"root_verify_seconds_1_thread":0.017153712,"root_verify_seconds_1_thread_all":[0.017019844,0.017053315,0.017153712,0.017191598,0.017445439],"threads":8,"total_seconds":92.694346459}
+	Command being timed: "target/release/examples/prove_program --threads 8 --node-guest /home/zk/node --log-t 22 --chunk-cap 256 --configuration-mask 19 --advice /home/zk/in/t0.adv --expected /home/zk/in/t0.bin.journal.sha256 --max-input 32 --max-output 32 --max-advice 131072 --stack 1048576 --heap 67108864 --output /home/zk/out/rec-t0 /home/zk/in/rt64a.elf"
+	User time (seconds): 545.15
+	System time (seconds): 11.37
+	Percent of CPU this job got: 590%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:34.20
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8607380
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3985443
+	Voluntary context switches: 49130
+	Involuntary context switches: 368047
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 5808
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+RT_DONE

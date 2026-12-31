@@ -7,6 +7,9 @@ publish = false
 
 [workspace]
 
+[features]
+advice = []
+
 [dependencies]
 libaw-turn = { path = "../../../crates/turn", default-features = false }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }

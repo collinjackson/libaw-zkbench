@@ -47,3 +47,22 @@ index ed62428b..30b6ec67 100644
      } else {
          words.into_iter().flat_map(u64::to_le_bytes).collect()
      };
+diff --git a/crates/binary-jolt-recursion/examples/prove_program.rs b/crates/binary-jolt-recursion/examples/prove_program.rs
+index 964016b9..c3a4322f 100644
+--- a/crates/binary-jolt-recursion/examples/prove_program.rs
++++ b/crates/binary-jolt-recursion/examples/prove_program.rs
+@@ -442,6 +442,14 @@ fn main() -> PipelineResult<()> {
+     if let Some(directory) = &args.output {
+         fs::create_dir_all(directory)?;
+         fs::write(directory.join("root.frame"), &proved.root.frame)?;
++        // For a verifier outside this process.
++        fs::write(directory.join("row.bin"), &descriptor)?;
++        fs::write(directory.join("node.key"), &proved.node_key)?;
++        fs::write(directory.join("program.digest"), &proved.base_pin.base_key_digest)?;
++        for (index, chunk) in proved.chunks.iter().enumerate() {
++            fs::write(directory.join(format!("context-{index}.bin")), chunk.context())?;
++            fs::write(directory.join(format!("request-{index}.bin")), chunk.request())?;
++        }
+     }
+ 
+     let levels: Vec<Value> = observed

@@ -1,0 +1,26 @@
+[package]
+name = "jolt-turn-verifier"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+# binary-jolt (a16z/binary-jolt at c11c8ebb, MIT OR Apache-2.0) is cloned next to libaw-zkbench.
+[dependencies]
+keccak-rv-verifier-guest = { path = "../../../../binary-jolt/crates/binary-jolt-keccak/rv-census/guest", default-features = false, features = ["host"] }
+binary-jolt-verifier = { path = "../../../../binary-jolt/crates/binary-jolt-verifier", default-features = false }
+common = { git = "https://github.com/a16z/jolt", branch = "extension-points" }
+hex = "0.4"
+tracing = { version = "0.1", default-features = false, features = ["std", "attributes"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

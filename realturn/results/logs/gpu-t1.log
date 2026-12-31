@@ -1,0 +1,30 @@
+image id abe0d1d60ac26521e4f39b0da8d05133f9e371455b5ca1361c15c58bb7496a22
+native 0.0037s, 3 actions
+R0VM[7274222] costs {"load":1302327,"input":101086,"bot":5513677,"query":4727,"apply":89757,"hash":34725,"queries":6}
+segments proved: 33.1s, 12 segments, user cycles 7278281, total cycles 12582912, 380 kHz, receipt 3377742 bytes
+joined into one: 11.1s
+verified in 0.0235s, receipt 224456 bytes
+	Command being timed: "/home/zk/prover-cuda prove /home/zk/real-turn.bin /home/zk/in/t1.bin /home/zk/out/gpu-t1.proof 20"
+	User time (seconds): 40.35
+	System time (seconds): 4.80
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.93
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 761320
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 138
+	Minor (reclaiming a frame) page faults: 1530991
+	Voluntary context switches: 525
+	Involuntary context switches: 395
+	Swaps: 0
+	File system inputs: 9224
+	File system outputs: 22064
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+exit 0
