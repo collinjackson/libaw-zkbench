@@ -15,7 +15,7 @@ proving bots aren't open.
 - **An NVIDIA GPU with 24 GB**, or about 12 GB with `--small`. Without one it isn't practical: on 4
   CPU cores the smallest turn wasn't done after 40 minutes. We ran it on an L4.
 - **A light bot.** The proof covers every WebAssembly instruction of the turn. One that scores its legal
-  moves takes one to ten minutes for most turns; one that searches deeply takes hours or days, and should be
+  moves takes minutes; one that searches deeply takes hours or days, and should be
   [sealed](https://github.com/collinjackson/libaw-arena/blob/main/sealed/README.md) instead.
   `zk-bot try` estimates the time, no GPU needed.
 - Linux, Rust, CUDA 12, `clang`, `cmake` and `protobuf-compiler`.
@@ -25,7 +25,7 @@ proving bots aren't open.
     git clone https://github.com/collinjackson/libaw-zkbench
     libaw-zkbench/realturn/kit/setup.sh            # puts libaw and libaw-arena next to it, at the right commits
     cd libaw-zkbench/realturn/kit
-    cargo build --release --features cuda          # about 40 minutes on 4 cores; without the feature, a minute and no `prove`
+    cargo build --release --features cuda          # 15 minutes on 32 cores, longer on fewer; without the feature, a minute and no `prove`
 
     target/release/zk-bot new my-bot.wasm          # writes my-bot.wasm.salt and prints the commitment
     target/release/zk-bot try my-bot.wasm turn.json
@@ -35,6 +35,17 @@ proving bots aren't open.
 Battle Lab will take the commitment and give out `turn.json` at [battlelab.tv/bots](https://battlelab.tv/bots). You
 have 24 hours to upload `turn.proof` (about 225 KB). Keep the module and its salt: without
 both you can't prove anything, and a new version of the bot is a new commitment.
+
+Measured on one L4 on December 31, 2026, for
+[Greedy](https://github.com/collinjackson/awbw-sim-greedy), which scores its legal moves (starting the machine not
+included):
+
+| Turn | Fuel | Time | GPU memory |
+|---|---|---|---|
+| Qualifying, 4 actions | 0.9 million | 48 s | 19.9 GB |
+| Day 4 of a game, 9 actions | 5.4 million | 3:06 | 20.3 GB |
+| Day 6, 14 actions | 9.2 million | 5:01 | 20.1 GB |
+| The same with `--small` | 9.2 million | 6:09 | 11.1 GB |
 
 ## What a proof shows
 
