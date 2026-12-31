@@ -3,7 +3,6 @@
 //!   turn.json, turn.proof            a qualifying turn
 //!   other-salt.proof                 the same turn by the same module with another salt
 //!   idle.*, crash.*                  modules that only end their turn, and that trap
-//!   game.json, game.proof            a turn of a recorded Arena game
 use base64::Engine;
 use risc0_zkvm::{sha::Digest, FakeReceipt, InnerReceipt, Receipt, ReceiptClaim};
 use serde_json::Value;
@@ -20,7 +19,7 @@ fn expect(n: &str) -> Expect {
     Expect {
         commitment: s("commitment"), position: format!("{:x}", Sha256::digest(position)), dice: s("dice"),
         seat: v["seat"].as_u64().unwrap() as u32, day: v["day"].as_u64().unwrap() as u32,
-        qualify: v["actions"].is_null(), actions: v["actions"].as_array().cloned(), position_after: v["position_after"].as_str().map(String::from),
+        qualify: true, actions: None, position_after: None,
     }
 }
 fn why(bytes: &[u8], e: &Expect) -> Refusal {
@@ -37,8 +36,6 @@ fn bytes(r: &Receipt) -> Vec<u8> {
 fn true_proofs_pass() {
     let j = check(&file("turn.proof"), &expect("turn.json")).unwrap();
     assert!(j.actions.len() > 1 && j.strikes == 0);
-    let j = check(&file("game.proof"), &expect("game.json")).unwrap();
-    assert_eq!(Some(j.actions), expect("game.json").actions);
 }
 
 #[test]
@@ -49,8 +46,8 @@ fn swapped_stale_and_replayed() {
     assert_eq!(why(&p, &Expect { position: "0".repeat(64), ..e.clone() }), Refusal::WrongTurn);
     assert_eq!(why(&p, &Expect { seat: e.seat + 1, ..e.clone() }), Refusal::WrongTurn);
     assert_eq!(why(&p, &Expect { day: e.day + 1, ..e.clone() }), Refusal::WrongTurn);
-    assert_eq!(why(&p, &expect("game.json")), Refusal::WrongTurn);
-    assert_eq!(why(&file("game.proof"), &e), Refusal::WrongTurn);
+    assert_eq!(why(&p, &expect("idle.json")), Refusal::WrongTurn);
+    assert_eq!(why(&file("idle.proof"), &e), Refusal::WrongTurn);
 }
 
 #[test]
@@ -67,9 +64,12 @@ fn bots_that_dont_play() {
 }
 
 #[test]
-fn a_game_turn_must_be_the_one_played() {
-    let (p, e) = (file("game.proof"), expect("game.json"));
-    let mut a = e.actions.clone().unwrap();
+fn the_actions_asked_for() {
+    let (p, e) = (file("turn.proof"), expect("turn.json"));
+    let j = check(&p, &e).unwrap();
+    let e = Expect { qualify: false, actions: Some(j.actions.clone()), position_after: Some(j.position_after.clone()), ..e };
+    check(&p, &e).unwrap();
+    let mut a = j.actions;
     a.swap(0, 1);
     assert_eq!(why(&p, &Expect { actions: Some(a), ..e.clone() }), Refusal::WrongActions);
     assert_eq!(why(&p, &Expect { actions: Some(vec![]), ..e.clone() }), Refusal::WrongActions);
@@ -86,7 +86,7 @@ fn forged() {
     r.journal.bytes = serde_json::to_vec(&j).unwrap();
     assert_eq!(why(&bytes(&r), &e), Refusal::NotProven);
     // The true journal on another turn's proof.
-    let (mut r, g) = (receipt("turn.proof"), receipt("game.proof"));
+    let (mut r, g) = (receipt("turn.proof"), receipt("other-salt.proof"));
     r.inner = g.inner;
     assert_eq!(why(&bytes(&r), &e), Refusal::NotProven);
     // No proof at all: the development mode's fake receipt, with a claim that fits.

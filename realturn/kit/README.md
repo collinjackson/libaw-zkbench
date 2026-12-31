@@ -4,8 +4,8 @@ For the author of a private bot. You give Battle Lab a commitment to your bot, a
 your own computer, that a turn it was asked for was played by the bot you committed to. Your module
 never leaves your computer.
 
-**Status: entry only.** You can register a bot and prove a qualifying turn. Rated games for proving
-bots aren't open.
+**Status: opening.** Entry comes first: registering a bot and proving one turn. Rated games for
+proving bots aren't open.
 
 ## What you need
 
@@ -15,7 +15,7 @@ bots aren't open.
 - **An NVIDIA GPU with 24 GB**, or about 12 GB with `--small`. Without one it isn't practical: on 4
   CPU cores the smallest turn wasn't done after 40 minutes. We ran it on an L4.
 - **A light bot.** The proof covers every WebAssembly instruction of the turn. One that scores its legal
-  moves takes minutes; one that searches deeply takes hours or days, and should be
+  moves takes one to ten minutes for most turns; one that searches deeply takes hours or days, and should be
   [sealed](https://github.com/collinjackson/libaw-arena/blob/main/sealed/README.md) instead.
   `zk-bot try` estimates the time, no GPU needed.
 - Linux, Rust, CUDA 12, `clang`, `cmake` and `protobuf-compiler`.
@@ -32,8 +32,8 @@ bots aren't open.
     target/release/zk-bot prove my-bot.wasm turn.json turn.proof
     target/release/zk-bot check turn.json turn.proof
 
-Register the commitment at [battlelab.tv/bots](https://battlelab.tv/bots), download `turn.json` there,
-and upload `turn.proof` (about 227 KB) within 24 hours. Keep the module and its salt: without
+Battle Lab will take the commitment and give out `turn.json` at [battlelab.tv/bots](https://battlelab.tv/bots). You
+have 24 hours to upload `turn.proof` (about 225 KB). Keep the module and its salt: without
 both you can't prove anything, and a new version of the bot is a new commitment.
 
 ## What a proof shows
