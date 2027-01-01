@@ -11,7 +11,7 @@ fn main() {
     for f in &a[1..] {
         let m = std::fs::read(f).unwrap();
         let t = Instant::now();
-        let r = libaw_turn::real::play(d.position, d.dice, &m, None, realturn::sha, || 0).unwrap();
+        let r = libaw_turn::real::play(d.position, d.dice.clone(), &m, None, realturn::sha, || 0).unwrap();
         println!("{f}: {} actions, {} strikes, fuel {}, wasmi {:.3}s", r.fuel.len(), r.journal.strikes, r.fuel.iter().sum::<u64>(), t.elapsed().as_secs_f64());
     }
 }
@@ -21,8 +21,8 @@ fn main() {
 fn asks(d: &libaw_turn::real::Decoded) {
     use libaw::{awbw::action_from_contract, fog, sim, state::State};
     let mut s: State = postcard::from_bytes(d.position).unwrap();
-    let j = libaw_turn::real::play(d.position, d.dice, d.module, None, realturn::sha, || 0).unwrap().journal;
-    let mut dice = libaw_turn::real::Dice(d.dice);
+    let j = libaw_turn::real::play(d.position, d.dice.clone(), d.module, None, realturn::sha, || 0).unwrap().journal;
+    let mut dice = d.dice.clone();
     let (mut fuel, mut bytes, mut legals) = (0, 0, 0);
     for a in &j.actions {
         let v = fog::player_view(&s, s.current);

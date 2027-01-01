@@ -18,7 +18,7 @@ fn main() {
     for (k, t) in turns.iter().enumerate() {
         let time = Instant::now();
         let seat = t.start.players.iter().position(|p| p.id == t.start.current).unwrap();
-        libaw_turn::real::play(&t.position, t.dice, &mods[seat], None, realturn::sha, || 0).unwrap();
+        libaw_turn::real::play(&t.position, t.dice.clone(), &mods[seat], None, realturn::sha, || 0).unwrap();
         let ms = time.elapsed().as_secs_f64() * 1e3;
         let f = &t.trace.fuel;
         println!("turn {k}: day {} seat {} units {} actions {} strikes {} fuel {} (most {}) wasmi {ms:.1} ms", t.start.day, t.start.current, t.start.units.len(), f.len(), t.trace.journal.strikes, f.iter().sum::<u64>(), f.iter().max().unwrap());
@@ -36,9 +36,9 @@ fn main() {
         let k: usize = v[0].parse().unwrap();
         let t = &turns[k];
         let seat = t.start.players.iter().position(|p| p.id == t.start.current).unwrap();
-        std::fs::write(&v[1], libaw_turn::real::encode(&t.position, t.dice, &mods[seat], salt.as_ref())).unwrap();
+        std::fs::write(&v[1], libaw_turn::real::encode(&t.position, &t.dice, &mods[seat], salt.as_ref())).unwrap();
         // What a guest must output: the journal itself, and its hash (the Binary Jolt guest's output).
-        let out = libaw_turn::real::play(&t.position, t.dice, &mods[seat], salt.as_ref(), realturn::sha, || 0).unwrap();
+        let out = libaw_turn::real::play(&t.position, t.dice.clone(), &mods[seat], salt.as_ref(), realturn::sha, || 0).unwrap();
         let journal = serde_json::to_vec(&out.journal).unwrap();
         std::fs::write(format!("{}.journal", v[1]), &journal).unwrap();
         std::fs::write(format!("{}.journal.sha256", v[1]), <sha2::Sha256 as sha2::Digest>::digest(&journal)).unwrap();

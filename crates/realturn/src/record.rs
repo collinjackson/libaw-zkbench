@@ -31,15 +31,14 @@ pub struct Expected {
 pub fn walk(game: &Value, seed: u64, moves: &[Vec<Value>]) -> Res<Vec<Expected>> {
     let n = game["turns"].as_array().map_or(0, Vec::len);
     check(n > 0 && moves.len() == n, "a list of moves for each turn is needed")?;
-    let hex = |d: Dice| format!("{:016x}", d.0);
-    let mut dice = Dice::new(seed);
+    let mut dice = Dice::old(seed);
     let mut out = vec![];
     for (k, actions) in moves.iter().enumerate() {
         let mut s = recorded_start(game, k)?;
         let start = view_bytes(&s);
         let events = told(game, k);
         check(proven_events(actions) == events, &format!("turn {k}: the moves aren't the record's"))?;
-        let (seat, day, was) = (s.current as u32, s.day as u32, dice);
+        let (seat, day, was) = (s.current as u32, s.day as u32, dice.state());
         let view = sha(&view_bytes(&fog::player_view(&s, s.current)));
         for a in actions {
             let a = action_from_contract(&s, a).map_err(|e| format!("turn {k}: {e}"))?;
@@ -51,7 +50,7 @@ pub fn walk(game: &Value, seed: u64, moves: &[Vec<Value>]) -> Res<Vec<Expected>>
         } else {
             check(sim::winner(&s).is_some() == game["turns"][k]["over"].is_object(), "the game doesn't end as recorded")?;
         }
-        out.push(Expected { seat, day, before: sha(&start), view, after: sha(&after), dice_before: hex(was), dice_after: hex(dice), events });
+        out.push(Expected { seat, day, before: sha(&start), view, after: sha(&after), dice_before: was, dice_after: dice.state(), events });
     }
     Ok(out)
 }

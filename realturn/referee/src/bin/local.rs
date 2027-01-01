@@ -13,7 +13,7 @@ fn main() {
     for n in 0..games {
         let (mine, theirs) = if n % 2 == 0 { (101, 102) } else { (102, 101) };
         let seats = json!({mine.to_string(): {"kind": "proofs", "name": a[0]}, theirs.to_string(): {"kind": "open", "name": a[1]}});
-        let mut g = Game::new(&format!("local-{n}"), &start, n * 7919 + 1, seats).unwrap();
+        let mut g = Game::new(&format!("local-{n}"), &start, &format!("{:064x}", n * 7919 + 1), serde_json::Value::Null, seats).unwrap();
         loop {
             g.open_moves(&mut other).unwrap();
             if g.over().is_some() {

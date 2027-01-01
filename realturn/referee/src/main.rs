@@ -1,5 +1,5 @@
 //! proof-referee play OPEN.wasm [START.json]
-//!   stdin, a JSON object a line: first {"game", "seed": "16 hex digits", "seats", "moves"?}, then answers
+//!   stdin, a JSON object a line: first {"game", "seed": "64 hex digits", "draw"?, "seats", "moves"?}, then answers
 //!   {"n", "action": an action, or null for none}, or {"lost": why} to end the game against the remote seat.
 //!   stdout: {"n", "day", "seat", "view": base64} for each decision of the remote seat, and last {"record"}.
 //!   "moves" resumes a game after a restart: the remote seat's answers so far are played again.
@@ -35,8 +35,7 @@ fn play(open: &str, start: Option<&str>) -> Res<()> {
     let mut lines = std::io::stdin().lock().lines();
     let mut next = || -> Res<Value> { serde_json::from_str(&lines.next().ok_or("stdin closed")?.map_err(|e| e.to_string())?).map_err(|e| e.to_string()) };
     let h = next()?;
-    let seed = u64::from_str_radix(h["seed"].as_str().ok_or("no seed")?, 16).map_err(|e| e.to_string())?;
-    let mut g = Game::new(h["game"].as_str().ok_or("no game")?, &start, seed, h["seats"].clone())?;
+    let mut g = Game::new(h["game"].as_str().ok_or("no game")?, &start, h["seed"].as_str().ok_or("no seed")?, h["draw"].clone(), h["seats"].clone())?;
     let mut before = h["moves"].as_array().cloned().unwrap_or_default().into_iter();
     loop {
         g.open_moves(&mut bot)?;

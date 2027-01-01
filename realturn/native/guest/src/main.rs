@@ -4,7 +4,7 @@
 mod greedy;
 mod sdk;
 use libaw::{actions::{is_legal, Action}, awbw::action_to_contract, fog, sim, state::State};
-use libaw_turn::real::{decode, Dice, Journal, ModuleId, FORMAT};
+use libaw_turn::real::{decode, Journal, ModuleId, FORMAT_OLD};
 use risc0_zkvm::guest::env;
 use risc0_zkvm::sha::{Impl, Sha256};
 use std::cell::RefCell;
@@ -23,7 +23,7 @@ fn main() {
     env::stdin().read_to_end(&mut buf).unwrap();
     let d = decode(&buf).expect("a malformed input");
     let mut s: State = postcard::from_bytes(d.position).unwrap();
-    let (me, day, mut dice) = (s.current, s.day, Dice(d.dice));
+    let (me, day, mut dice) = (s.current, s.day, d.dice.clone());
     let view = sha(&arena_abi::view_bytes(&fog::player_view(&s, me)));
     let mut actions = vec![];
     let mut bot = 0;
@@ -43,8 +43,8 @@ fn main() {
         }
     }
     let j = Journal {
-        format: FORMAT.to_string(), module: ModuleId::Sha256(sha(d.module)), position_before: sha(d.position), view,
-        position_after: sha(&arena_abi::view_bytes(&s)), dice_before: format!("{:016x}", d.dice), dice_after: format!("{:016x}", dice.0),
+        format: FORMAT_OLD.to_string(), module: ModuleId::Sha256(sha(d.module)), position_before: sha(d.position), view,
+        position_after: sha(&arena_abi::view_bytes(&s)), dice_before: d.dice.state(), dice_after: dice.state(),
         seat: me as u32, day: day as u32, actions, strikes: 0,
     };
     env::commit_slice(&serde_json::to_vec(&j).unwrap());

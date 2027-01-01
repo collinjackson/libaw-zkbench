@@ -29,7 +29,7 @@ pub struct Turn {
     pub start: State,
     pub position: Vec<u8>,
     /// The dice's state then, from replaying the game up to here.
-    pub dice: u64,
+    pub dice: Dice,
     pub trace: Trace,
 }
 
@@ -41,18 +41,17 @@ pub fn recorded_start(game: &Value, k: usize) -> Result<State, String> {
 /// in exactly the position the record has at the start of the next.
 pub fn replay(game: &Value, seed: u64, modules: [&[u8]; 2], last: usize) -> Result<Vec<Turn>, String> {
     let n = game["turns"].as_array().map_or(0, Vec::len);
-    let mut dice = Dice::new(seed);
+    let mut dice = Dice::old(seed);
     let mut out = vec![];
     for k in 0..=last {
         let start = recorded_start(game, k)?;
         let position = view_bytes(&start);
         let seat = start.players.iter().position(|p| p.id == start.current).ok_or("no seat to move")?;
-        let trace = play(&position, dice.0, modules[seat], None, sha, || 0)?;
+        let trace = play(&position, dice.clone(), modules[seat], None, sha, || 0)?;
         if k + 1 < n && view_bytes(&recorded_start(game, k + 1)?) != view_bytes(&trace.after) {
             return Err(format!("turn {k}: the replayed turn doesn't end in the position recorded at the start of turn {}", k + 1));
         }
-        let before = dice.0;
-        dice = trace.dice;
+        let before = std::mem::replace(&mut dice, trace.dice.clone());
         out.push(Turn { start, position, dice: before, trace });
     }
     Ok(out)

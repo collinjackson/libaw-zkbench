@@ -3,7 +3,7 @@
 // Give - for a module you don't have (a hidden one): the game then can't be replayed, so the dice
 // before the turn aren't checked. With the module and --salt, the commitment is opened and checked.
 // TURN counts the record's turns from 0. PROOF is a RISC Zero receipt (bincode).
-use libaw_turn::real::{Journal, ModuleId, FORMAT};
+use libaw_turn::real::{Journal, ModuleId, FORMAT, FORMAT_OLD};
 use realturn::record::{check, proven_events, told};
 use realturn::{read_game, recorded_start, replay, sha};
 use risc0_zkvm::{sha::Digest, Receipt};
@@ -26,7 +26,7 @@ fn proven(r: &Receipt, id: &str) -> Res<Journal> {
     let id = Digest::from(<[u8; 32]>::try_from(bytes.ok_or("bad image id")?).unwrap());
     r.verify(id).map_err(|e| format!("the proof doesn't verify: {e}"))?;
     let j: Journal = serde_json::from_slice(&r.journal.bytes).map_err(|e| e.to_string())?;
-    check(j.format == FORMAT, "unknown journal format")?;
+    check([FORMAT, FORMAT_OLD].contains(&j.format.as_str()), "unknown journal format")?;
     Ok(j)
 }
 
@@ -54,7 +54,7 @@ fn matches(j: &Journal, game: &Value, k: usize, seed: u64, mods: [&[u8]; 2], sal
     }
     // The dice at this point of the game, from replaying it from its seed.
     let turns = replay(game, seed, mods, k)?;
-    check(j.dice_before == format!("{:016x}", turns[k].dice), "the dice aren't the game's")?;
+    check(j.dice_before == turns[k].dice.state(), "the dice aren't the game's")?;
     check(j.position_after == turns[k].trace.journal.position_after, "the proven turn ends in another position than the replayed one")
 }
 

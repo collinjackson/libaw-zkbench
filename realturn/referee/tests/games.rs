@@ -10,7 +10,7 @@ const BOT: &[u8] = include_bytes!("../opponents/greedy.wasm");
 fn game(seed: u64, answer: impl Fn(usize, Result<Action, String>) -> Result<Action, String>) -> Value {
     let (mut me, mut other) = (Player::new(BOT).unwrap(), Player::new(BOT).unwrap());
     let start = serde_json::from_str(include_str!("../start.json")).unwrap();
-    let mut g = Game::new("g", &start, seed, json!({"102": {"kind": "proofs"}, "101": {"kind": "open"}})).unwrap();
+    let mut g = Game::new("g", &start, &format!("{seed:064x}"), json!({"name": "g"}), json!({"102": {"kind": "proofs"}, "101": {"kind": "open"}})).unwrap();
     for n in 0.. {
         g.open_moves(&mut other).unwrap();
         if g.over().is_some() {
@@ -26,7 +26,7 @@ fn game(seed: u64, answer: impl Fn(usize, Result<Action, String>) -> Result<Acti
 fn proves(rec: &Value, k: usize) -> bool {
     let all = turns(rec).unwrap();
     let (t, r) = (&all[k], request(rec, &all, k, "c", "p"));
-    let p = real::play(&t.before, t.dice, BOT, None, realturn::sha, || 0).unwrap().journal;
+    let p = real::play(&t.before, real::Dice::from_state(&t.dice).unwrap(), BOT, None, realturn::sha, || 0).unwrap().journal;
     p.actions == t.actions && json!(p.position_after) == r["position_after"]
 }
 
@@ -54,7 +54,7 @@ fn an_illegal_answer_ends_the_turn_and_doesnt_hide_it() {
 fn a_changed_record_is_refused() {
     let rec = game(1, |_, a| a);
     assert!(turns(&rec).is_ok());
-    for (at, v) in [("/seed", json!(2)), ("/moves/3/state", json!("0")), ("/moves/0/seat", json!(102)), ("/moves/2/action", json!({"type": "end_turn"})), ("/luck", json!("none"))] {
+    for (at, v) in [("/seed", json!("0".repeat(63) + "2")), ("/seed", json!(1)), ("/moves/3/state", json!("0")), ("/moves/0/seat", json!(102)), ("/moves/2/action", json!({"type": "end_turn"})), ("/luck", json!("none")), ("/luck", json!("xorshift64*"))] {
         let mut r = rec.clone();
         *r.pointer_mut(at).unwrap() = v;
         assert!(turns(&r).is_err(), "{at}");
@@ -68,6 +68,6 @@ fn what_it_wont_play() {
     for (at, v, seats) in [("/fog", json!(true), seats.clone()), ("/dives", json!(true), seats), ("/fog", json!(false), json!({"102": {"kind": "proofs"}, "103": {"kind": "open"}}))] {
         let mut s = start.clone();
         *s.pointer_mut(at).unwrap() = v;
-        assert!(Game::new("g", &serde_json::from_value(s).unwrap(), 1, seats).is_err(), "{at}");
+        assert!(Game::new("g", &serde_json::from_value(s).unwrap(), &"1".repeat(64), Value::Null, seats).is_err(), "{at}");
     }
 }

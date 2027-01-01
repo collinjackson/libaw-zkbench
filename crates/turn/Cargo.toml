@@ -14,6 +14,7 @@ std = ["libaw/std", "serde/std", "serde_json/std", "libaw-proof/std", "arena-abi
 libaw = { path = "../../../libaw/crates/engine", default-features = false }
 libaw-proof = { path = "../proof", default-features = false }
 arena-abi = { path = "../../../libaw-arena/crates/abi", default-features = false }
+arena-dice = { path = "../../../libaw-arena/crates/dice" }
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 postcard = { version = "1", default-features = false, features = ["alloc"] }

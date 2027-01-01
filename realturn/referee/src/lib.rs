@@ -15,6 +15,9 @@ use libaw_turn::decide::Player;
 use libaw_turn::real::{Dice, MAX_ACTIONS};
 use serde_json::{json, Value};
 
+/// What the record calls the dice (libaw-arena crates/dice).
+pub const LUCK: &str = "chacha20";
+
 pub const MAX_DAYS: u32 = 30;
 
 pub struct Game {
@@ -27,8 +30,8 @@ pub struct Game {
 }
 
 impl Game {
-    /// `seats`: {"ID": {"kind": "proofs" | "open", "name", ...}}, one of each kind.
-    pub fn new(game: &str, start: &State, seed: u64, seats: Value) -> Result<Game, String> {
+    /// `seed`: 64 hex digits; `draw`: where it comes from, for the record (libaw-arena docs/observations.md). `seats`: {"ID": {"kind": "proofs" | "open", "name", ...}}, one of each kind.
+    pub fn new(game: &str, start: &State, seed: &str, draw: Value, seats: Value) -> Result<Game, String> {
         let of = |k: &str| -> Option<u32> { seats.as_object()?.iter().find(|(_, v)| v["kind"] == k)?.0.parse().ok() };
         let (Some(remote), Some(open)) = (of("proofs"), of("open")) else { return Err("one seat of each kind".into()) };
         if start.players.len() != 2 || [remote, open].iter().any(|p| !start.players.iter().any(|q| q.id as u32 == *p)) {
@@ -38,11 +41,16 @@ impl Game {
         if start.fog || start.dives {
             return Err("fog and dives aren't supported".into());
         }
-        Ok(Game {
-            s: start.clone(), dice: Dice::new(seed), this_turn: 0, moves: vec![], remote,
-            head: json!({"format": "libaw-arena-referee-record", "version": 1, "game": game, "seed": seed, "luck": "xorshift64*",
+        let dice = Dice::of(LUCK, &json!(seed))?;
+        let mut g = Game {
+            s: start.clone(), dice, this_turn: 0, moves: vec![], remote,
+            head: json!({"format": "libaw-arena-referee-record", "version": 1, "game": game, "seed": seed, "luck": LUCK,
                 "max_days": MAX_DAYS, "day_limit": "most-properties", "obs": "view", "seats": seats, "start": start}),
-        })
+        };
+        if !draw.is_null() {
+            g.head["draw"] = draw;
+        }
+        Ok(g)
     }
 
     pub fn over(&self) -> Option<Value> {
@@ -138,18 +146,19 @@ pub struct Turn {
     pub day: u32,
     pub before: Vec<u8>,
     pub after: Vec<u8>,
-    pub dice: u64,
+    /// `Dice::state` as the turn began.
+    pub dice: String,
     pub actions: Vec<Value>,
     done: bool,
 }
 
 /// A record's turns, by replaying it from its seed: one that doesn't replay is refused.
 pub fn turns(rec: &Value) -> Result<Vec<Turn>, String> {
-    if rec["format"] != "libaw-arena-referee-record" || rec["luck"] != "xorshift64*" {
-        return Err("not a referee record with xorshift64* dice".into());
+    if rec["format"] != "libaw-arena-referee-record" {
+        return Err("not a referee record".into());
     }
     let mut s: State = serde_json::from_value(rec["start"].clone()).map_err(|e| format!("start: {e}"))?;
-    let mut dice = Dice::new(rec["seed"].as_u64().ok_or("no seed")?);
+    let mut dice = Dice::of(rec["luck"].as_str().unwrap_or(""), &rec["seed"])?;
     let mut out: Vec<Turn> = vec![];
     for (i, m) in rec["moves"].as_array().ok_or("no moves")?.iter().enumerate() {
         let e = |e: String| format!("move {i}: {e}");
@@ -157,7 +166,7 @@ pub fn turns(rec: &Value) -> Result<Vec<Turn>, String> {
             return Err(e("not that seat's turn".into()));
         }
         if out.last().is_none_or(|t| t.done) {
-            out.push(Turn { seat: s.current as u32, day: s.day as u32, before: view_bytes(&s), after: vec![], dice: dice.0, actions: vec![], done: false });
+            out.push(Turn { seat: s.current as u32, day: s.day as u32, before: view_bytes(&s), after: vec![], dice: dice.state(), actions: vec![], done: false });
         }
         let t = out.last_mut().unwrap();
         let a = action_from_contract(&s, &m["action"]).map_err(|x| e(x.to_string()))?;
@@ -186,6 +195,6 @@ pub fn provable(all: &[Turn], seat: u32) -> Vec<usize> {
 pub fn request(rec: &Value, all: &[Turn], k: usize, commitment: &str, program: &str) -> Value {
     let t = &all[k];
     json!({"format": "libaw-turn-request-v1", "game": rec["game"], "turn": k, "commitment": commitment, "program": program,
-        "position": STANDARD.encode(&t.before), "dice": format!("{:016x}", t.dice), "seat": t.seat, "day": t.day,
+        "position": STANDARD.encode(&t.before), "dice": t.dice, "seat": t.seat, "day": t.day,
         "actions": t.actions, "position_after": realturn::sha(&t.after)})
 }

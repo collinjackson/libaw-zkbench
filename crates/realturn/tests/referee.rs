@@ -3,7 +3,7 @@
 //!   GAME=... SEED=... SEAT1=... SEAT2=... cargo test --release -p realturn -- --nocapture --ignored
 use arena::bot::{ask_fuel, Limits, WasmBot};
 use libaw::{fog, sim};
-use libaw_turn::real::{Dice, FUEL_PER_ACTION};
+use libaw_turn::real::FUEL_PER_ACTION;
 use std::time::Instant;
 
 #[test]
@@ -27,7 +27,7 @@ fn same_actions_and_fuel_as_wasmtime() {
     for (k, t) in turns.iter().enumerate() {
         let mut s = t.start.clone();
         let seat = s.players.iter().position(|p| p.id == s.current).unwrap();
-        let mut dice = Dice(t.dice);
+        let mut dice = t.dice.clone();
         let time = Instant::now();
         let mut out = vec![];
         for _ in 0..t.trace.journal.actions.len() {

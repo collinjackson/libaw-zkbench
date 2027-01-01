@@ -121,6 +121,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "arena-dice"
+version = "0.1.0"
+dependencies = [
+ "rand_chacha 0.9.0",
+ "rand_core 0.9.5",
+ "sha2",
+]
+
+[[package]]
 name = "ark-bn254"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2390,6 +2399,7 @@ name = "libaw-turn"
 version = "0.1.0"
 dependencies = [
  "arena-abi",
+ "arena-dice",
  "libaw",
  "libaw-proof",
  "postcard",
