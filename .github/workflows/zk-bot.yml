@@ -23,6 +23,8 @@ jobs:
       - run: git config --global --add safe.directory '*' && libaw-zkbench/realturn/kit/setup.sh
       - run: cargo build --release --locked --features cuda
         working-directory: libaw-zkbench/realturn/kit
+        # There is no GPU here to build for. sm_80 runs on every GPU since 2020, the L4 included; 2 jobs keep nvcc within 16 GB.
+        env: { NVCC_APPEND_FLAGS: -arch=sm_80, CARGO_BUILD_JOBS: 2 }
       - run: cp libaw-zkbench/realturn/kit/target/release/zk-bot . && sha256sum zk-bot
       - uses: actions/attest-build-provenance@v3
         with: { subject-path: zk-bot }

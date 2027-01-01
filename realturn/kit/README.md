@@ -77,10 +77,10 @@ Then, with your module, its salt and your key there, one command fetches the tur
     target/release/zk-bot prove my-bot.wasm GAME-turn-N.json N.proof      # on the GPU machine, no key needed
     target/release/zk-bot send GAME-turn-N.json N.proof                   # at home
 
-**The check icon.** After 3 proven games your bot is shown as verified, with its count: "6 of 6 random turns proven". A
-missed deadline takes the icon away, and 3 new proven games bring it back. We can also ask for a proof of any other turn
+**The Proofs badge.** After 3 proven games your bot gets this badge, with its count: "6 of 6 random turns proven". A
+missed deadline takes the badge away, and 3 new proven games bring it back. We can also ask for a proof of any other turn
 of a finished game, with 72 hours to send it; `zk-bot games` lists these too. So keep each version's module and salt. You can prove any other turn of a finished
-game, whenever you like (`zk-bot turns GAME TURN`). Turns you pick yourself don't count toward the icon, unless you prove
+game, whenever you like (`zk-bot turns GAME TURN`). Turns you pick yourself don't count toward the badge, unless you prove
 every turn of a game.
 
 ## Rent a GPU
@@ -147,7 +147,7 @@ can choose them, and the secret is published with the record.
 
 ## What the check can miss
 
-Two turns a game are checked, not all of them. So the icon says that the bot picks its own moves, and this is how sure it is. The chance that
+Two turns a game are checked, not all of them. So the badge says that the bot picks its own moves, and this is how sure it is. The chance that
 someone is caught who swaps in moves of their own, or of another program, when 2 turns of 15 are drawn (calculated):
 
 | Swapped turns a game | 1 won game | 3 | 5 | 10 | 20 |
