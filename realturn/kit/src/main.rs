@@ -6,7 +6,7 @@
 //!   zk-bot play BOT.wasm                       play a game on Battle Lab from here
 //!   zk-bot games                               your games, and the turns to prove
 //!   zk-bot try BOT.wasm                        play the turns to prove again, and guess the proving time
-//!   zk-bot prove BOT.wasm [--small]            prove them and send the proofs (built with --features cuda, on an NVIDIA GPU)
+//!   zk-bot prove BOT.wasm [--small]            prove them and send the proofs (the GPU build, on Linux with an NVIDIA GPU)
 //! The same in steps, for a GPU on another machine, which then needs no key:
 //!   zk-bot turns [GAME TURN]                   save the turns to prove, or any other of your turns, as files
 //!   zk-bot try BOT.wasm TURN.json              play one without proving it, and guess the time
@@ -134,7 +134,7 @@ fn check(path: &str, proof: &str) -> Res<()> {
 
 #[cfg(not(feature = "prove"))]
 fn prove(_: &str, _: &str, _: &str, _: bool, _: bool) -> Res<()> {
-    Err("this build can't prove. Build it with --features cuda on a machine with an NVIDIA GPU".into())
+    Err("this build can't prove. Use zk-bot-linux-gpu from the release, or build with --features cuda, on a Linux machine with an NVIDIA GPU".into())
 }
 
 #[cfg(feature = "prove")]

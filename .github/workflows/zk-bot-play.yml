@@ -1,0 +1,37 @@
+# Builds realturn/kit's zk-bot without the prover, for the computer a bot plays from, and the example bot, from this commit. The files
+# are artifacts of the run, with GitHub's attestation: gh attestation verify FILE --repo collinjackson/libaw-zkbench
+name: zk-bot-play
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, name: zk-bot-linux }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: zk-bot-macos }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: libaw-zkbench }
+      - run: libaw-zkbench/realturn/kit/setup.sh && rustup target add ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq musl-tools
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+        working-directory: libaw-zkbench/realturn/kit
+      - run: mkdir out && cp libaw-zkbench/realturn/kit/target/${{ matrix.target }}/release/zk-bot out/${{ matrix.name }}
+      - if: runner.os == 'Linux'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          libaw-zkbench/realturn/example/build.sh && cp libaw-zkbench/realturn/example/example-bot.wasm out/
+          python3 libaw-zkbench/scripts/licenses.py libaw-zkbench/realturn/kit > out/LICENSES.txt
+      - run: cd out && shasum -a 256 *
+      - uses: actions/attest-build-provenance@v3
+        with: { subject-path: 'out/*' }
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: out }
