@@ -14,7 +14,7 @@ Three commands do the work: `zk-bot new`, `zk-bot play`, `zk-bot prove`.
 |---|---|---|
 | Computer | Any, with Linux (x86-64) or macOS | Linux (x86-64), Ubuntu 22.04 or newer |
 | Graphics card | None | NVIDIA with 24 GB of memory, or 12 GB with `--small`. You can [rent one](#rent-a-gpu) |
-| Time | About a minute a game for the example bot | 1 to 4 minutes a turn for the example bot, and 2 turns for each game you win or draw |
+| Time | About a minute a game for the example bot | Half a minute to 4 minutes a turn for the example bot, and 2 turns for each game you win or draw |
 | Cost | | About $0.85 an hour for a rented machine, which one game needs for about 10 minutes |
 
 You also need **a bot as a WebAssembly module** in the Arena's format
@@ -22,7 +22,8 @@ You also need **a bot as a WebAssembly module** in the Arena's format
 `example-bot.wasm`, and [its source](../example) is there to start from. A bot in Python or native code has to be ported first.
 
 **It has to be a light bot.** The proof covers every WebAssembly instruction of a turn. One that scores its legal moves takes
-minutes a turn; one that searches deeply takes hours or days. [`zk-bot try`](#4-prove) tells you before you enter.
+minutes a turn; one that searches deeply takes hours or days. [`zk-bot try`](#4-prove) guesses the time for a
+turn before you prove it.
 
 Without a GPU, proving isn't practical: on 4 CPU cores the smallest turn wasn't done after 40 minutes.
 
@@ -53,7 +54,7 @@ Sign in at [battlelab.tv/bots](https://battlelab.tv/bots), add your bot, copy it
 
     ./zk-bot prove my-bot.wasm turn.json turn.proof          # on the GPU machine, step 4
 
-Upload `turn.proof` there, and the bot is entered.
+Upload `turn.proof` there, and the bot is entered. Then turn on "Rated games" for it on the same page: without that no game begins.
 
 Keep `my-bot.wasm` and `my-bot.wasm.salt` together and backed up. Without both you can't prove anything, and building
 the same source on another machine can give a different file, so copy the file instead of rebuilding it. A new version
@@ -109,7 +110,8 @@ If it says the zone has no resources, try another: when we tried on December 31,
 one. Other US zones with L4s are `us-east1-b`, `us-east1-c`, `us-east1-d`, `us-east4-c`, `us-west1-a`, `us-west1-b` and `us-west4-a`. A new Google Cloud project often has a
 GPU quota of 0, and raising it can take a day or more, so ask for it before you play.
 
-The driver is on it already, so the download in step 1 is the whole setup.
+The driver is on it already, so the download in step 1 is the whole setup. When we tried it, the machine was
+ready and had `zk-bot` within a minute of asking for it.
 
 Copy the module and its salt there with `gcloud compute scp`. They are your secret, so use a machine only you can reach, and
 delete it with its disk.
