@@ -15,8 +15,8 @@ end and output this journal:
 - the state of the game's dice before and after;
 - every action, and the number of strikes.
 
-So that module, given that position and those dice under the Arena's fuel limits, picked those
-actions, and libaw's rules lead from the first position to the last.
+So that module, given that position and those dice, run in wasmi with up to 2 billion fuel a
+decision, picked those actions, and libaw's rules lead from the first position to the last.
 
 ## What it doesn't prove
 

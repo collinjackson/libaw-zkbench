@@ -197,7 +197,8 @@ Legality is checked with `libaw::actions::is_legal` (one unit's moves), not the 
 WebAssembly module, runs the bot in wasmi (an interpreter, `no_std`, default features off,
 `portable-dispatch`), answers its `libaw.ask` calls natively with libaw-arena's `arena-abi`
 crate (the referee's own code), checks and applies each action with libaw, and stops when the
-bot ends its turn (cap 400 actions, fuel 2,000,000,000 per call, as in the arena). The RISC Zero
+bot ends its turn (cap 400 actions and fuel 2,000,000,000 per call, the arena's numbers, though
+wasmi counts fuel differently from the arena's wasmtime). The RISC Zero
 guest (`zkvm/risc0/methods/turn`) commits the module's sha256 and the turn's actions and final
 hash; it logs a cycle split from `env::cycle_count`. It needs libaw and libaw-arena checked out
 next to this repo.

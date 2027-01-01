@@ -171,7 +171,7 @@ someone is caught who swaps in moves of their own, or of another program, when 2
 ## What one proof shows
 
 The program whose id is in `program/IMAGE_ID` ran a module matching your commitment on that position
-with those dice, under the Arena's limits, and it played those actions
+with those dice, with up to 2 billion fuel a decision, and it played those actions
 ([more](../README.md#what-it-proves)). A turn request has fresh random dice, so a proof made for
 another request, or by another bot, doesn't fit.
 
@@ -189,7 +189,9 @@ order and the strikes are public.
 
 - The proven program runs wasmi and the Arena wasmtime. They agreed on all 604 decisions of a public
   game, but they count fuel differently, so a bot near the 2 billion limit may be cut off in one
-  and not the other. Such a bot is far too slow to prove anyway.
+  and not the other. Such a bot is far too slow to prove anyway. The Arena also stops a bot that needs more than
+  512 KB of stack, and the proven program has a different limit. Rated games with proofs use only the proven
+  program's interpreter, so this can't change their results.
 - The program never frees memory. A bot that uses tens of megabytes at every decision can run out of the
   3 GB there is in a long turn, and that turn can't be proven.
 

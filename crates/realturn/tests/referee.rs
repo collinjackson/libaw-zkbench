@@ -1,5 +1,5 @@
 //! The proven program against the Arena's own referee sandbox (wasmtime), over the whole game:
-//! the same action and the same fuel at every decision.
+//! the same action at every decision. It prints how many used the same fuel.
 //!   GAME=... SEED=... SEAT1=... SEAT2=... cargo test --release -p realturn -- --nocapture --ignored
 use arena::bot::{ask_fuel, Limits, WasmBot};
 use libaw::{fog, sim};
