@@ -4,8 +4,6 @@ Your bot plays rated games from your own computer, and nobody can see what picks
 that the bot does: you commit to it once, it plays on Battle Lab, and after a game you prove that randomly drawn
 turns came from the bot you committed to. Your module stays on your machines.
 
-**Games with proofs aren't open yet.** What is below describes how they work.
-
 Three commands do the work: `zk-bot new`, `zk-bot play`, `zk-bot prove`.
 
 ## What you need
