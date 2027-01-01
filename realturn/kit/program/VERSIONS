@@ -1,5 +1,5 @@
 libaw 6d6fa81a48d2cd4865042d666bda8e227ecd11f2
-libaw-arena 4150f677681a43c3e59cac47ed73d0ee6f763a8c
+libaw-arena d1da004a07c9a95dfa08718792c6b8d947c921e9
 wasmi 2.0.6 (with realturn/fast/wasmi.patch)
 cargo-risczero 3.2.0
 crates/turn and crates/proof of this repo, as committed with this file: any change there gives another program id

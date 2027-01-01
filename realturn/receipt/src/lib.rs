@@ -6,7 +6,7 @@ use serde_json::Value;
 
 /// The turn prover's program id, from the reproducible build of ../kit/program.
 pub const PROGRAM: &str = include_str!("../../kit/program/IMAGE_ID");
-pub const FORMAT: &str = "libaw-turn-proof-v1";
+pub const FORMAT: &str = "libaw-turn-proof-v2";
 /// A receipt is about 227,000 bytes, whatever the turn.
 pub const MAX_BYTES: usize = 512 << 10;
 
@@ -18,7 +18,7 @@ pub struct Expect {
     pub commitment: String,
     /// SHA-256 of the position before the turn (libaw's `State` in postcard).
     pub position: String,
-    /// The dice's state before the turn, 16 hex digits.
+    /// The dice's state before the turn: the seed's 64 hex digits, then how many words of its stream were read before, 16 digits.
     pub dice: String,
     pub seat: u32,
     pub day: u32,

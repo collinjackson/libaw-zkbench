@@ -42,7 +42,7 @@ fn true_proofs_pass() {
 fn swapped_stale_and_replayed() {
     let (p, e) = (file("turn.proof"), expect("turn.json"));
     // A new request for the same position differs in its dice alone.
-    assert_eq!(why(&p, &Expect { dice: "0123456789abcdef".into(), ..e.clone() }), Refusal::WrongTurn);
+    assert_eq!(why(&p, &Expect { dice: "0123456789abcdef".repeat(5), ..e.clone() }), Refusal::WrongTurn);
     assert_eq!(why(&p, &Expect { position: "0".repeat(64), ..e.clone() }), Refusal::WrongTurn);
     assert_eq!(why(&p, &Expect { seat: e.seat + 1, ..e.clone() }), Refusal::WrongTurn);
     assert_eq!(why(&p, &Expect { day: e.day + 1, ..e.clone() }), Refusal::WrongTurn);

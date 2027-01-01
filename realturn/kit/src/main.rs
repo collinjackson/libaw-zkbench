@@ -20,7 +20,7 @@
 //! and neither is ever sent.
 mod online;
 use base64::Engine;
-use libaw_turn::real::{play, ModuleId, Trace};
+use libaw_turn::real::{play, Dice, ModuleId, Trace};
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -80,7 +80,7 @@ fn salt_of(module: &str) -> Res<[u8; 32]> {
     b.and_then(|b| b.try_into().ok()).ok_or(format!("{path}: not 64 hex digits"))
 }
 
-fn turn(path: &str) -> Res<(Turn, Vec<u8>, u64)> {
+fn turn(path: &str) -> Res<(Turn, Vec<u8>, Dice)> {
     let t: Turn = serde_json::from_slice(&read(path)?).map_err(|e| format!("{path}: {e}"))?;
     if t.format != "libaw-turn-request-v1" {
         return Err(format!("{path}: unknown format {}", t.format));
@@ -89,7 +89,7 @@ fn turn(path: &str) -> Res<(Turn, Vec<u8>, u64)> {
         return Err(format!("this turn is for program {}, and this kit proves {}. Update the kit.", t.program, PROGRAM.trim()));
     }
     let position = base64::engine::general_purpose::STANDARD.decode(&t.position).map_err(|e| e.to_string())?;
-    let dice = u64::from_str_radix(&t.dice, 16).map_err(|e| e.to_string())?;
+    let dice = Dice::from_state(&t.dice).ok_or(format!("{path}: bad dice"))?;
     Ok((t, position, dice))
 }
 
@@ -101,7 +101,7 @@ fn dry(module: &str, path: &str, anyway: bool) -> Res<(Turn, Vec<u8>, Trace)> {
     if salted(&salt, &wasm) != t.commitment {
         refuse("this module and salt aren't the bot you registered: the commitment differs")?;
     }
-    let r = play(&position, dice, &wasm, Some(&salt), sha, || 0)?;
+    let r = play(&position, dice.clone(), &wasm, Some(&salt), sha, || 0)?;
     let (n, fuel) = (r.journal.actions.len(), r.fuel.iter().sum::<u64>() as f64 / 1e6);
     println!("{n} actions, {} strikes, {fuel:.1} million fuel", r.journal.strikes);
     if t.actions.as_ref().is_some_and(|a| *a != r.journal.actions) {
@@ -114,7 +114,7 @@ fn dry(module: &str, path: &str, anyway: bool) -> Res<(Turn, Vec<u8>, Trace)> {
     let s = 19.0 + 32.0 * fuel;
     let time = if s < 90.0 { "a minute".into() } else if s < 5400.0 { format!("{:.0} minutes", s / 60.0) } else { format!("{:.0} hours", s / 3600.0) };
     println!("proving it should take about {time} on an NVIDIA L4");
-    let input = libaw_turn::real::encode(&position, dice, &wasm, Some(&salt));
+    let input = libaw_turn::real::encode(&position, &dice, &wasm, Some(&salt));
     Ok((t, input, r))
 }
 
