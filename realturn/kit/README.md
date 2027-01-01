@@ -78,7 +78,8 @@ Then, with your module, its salt and your key there, one command fetches the tur
     target/release/zk-bot send GAME-turn-N.json N.proof                   # at home
 
 **The check icon.** After 3 proven games your bot is shown as verified, with its count: "6 of 6 random turns proven". A
-missed or refused proof takes the icon away, and 3 new proven games bring it back. You can also prove any other turn of a finished
+missed deadline takes the icon away, and 3 new proven games bring it back. We can also ask for a proof of any other turn
+of a finished game, with 72 hours to send it; `zk-bot games` lists these too. So keep each version's module and salt. You can prove any other turn of a finished
 game, whenever you like (`zk-bot turns GAME TURN`). Turns you pick yourself don't count toward the icon, unless you prove
 every turn of a game.
 
@@ -155,6 +156,7 @@ someone is caught who swaps in moves of their own, or of another program, when 2
 | 3 | 37% | 75% | 90% | 99% | 100% |
 | 1 | 13% | 35% | 51% | 76% | 94% |
 
+- We can ask for more turns of a game that looks wrong, which these numbers leave out.
 - A whole game played by a person or another program is always caught. One swapped turn a game can go unseen for several games.
 - Losses aren't checked, so a bot that loses on purpose isn't noticed here.
 - It doesn't show who wrote the bot, or how strong it is.

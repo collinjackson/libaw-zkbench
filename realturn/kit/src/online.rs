@@ -64,9 +64,9 @@ fn text(v: &Value) -> &str {
     v.as_str().unwrap_or("?")
 }
 
-/// The drawn turns of a game that still need a proof.
-fn owed(g: &Value) -> Vec<u64> {
-    g["turns"].as_array().into_iter().flatten().filter(|t| t["drawn"] == true && t["proven"] != true).filter_map(|t| t["turn"].as_u64()).collect()
+/// The turns of a game that need a proof, drawn or asked for, and when each is due (ms).
+fn owed(g: &Value) -> Vec<(u64, f64)> {
+    g["turns"].as_array().into_iter().flatten().filter_map(|t| Some((t["turn"].as_u64()?, t["due"].as_f64()?))).collect()
 }
 
 pub fn play(module: &str, anyway: bool) -> Res<()> {
@@ -125,15 +125,15 @@ pub fn play(module: &str, anyway: bool) -> Res<()> {
 }
 
 fn show(g: &Value) {
-    let (turns, owed) = (g["turns"].as_array().cloned().unwrap_or_default(), owed(g));
+    let turns = g["turns"].as_array().cloned().unwrap_or_default();
     let proven = turns.iter().filter(|t| t["proven"] == true).count();
     println!("{}: {}, {proven} of {} turns proven", text(&g["game"]), text(&g["result"]), turns.len());
     if g["missed"] == true {
-        println!("  counted as a loss: its drawn turns weren't proven in time");
+        println!("  missed: a turn wasn't proven in time");
     }
-    if g["state"] == "due" {
-        let left = (g["due"].as_f64().unwrap_or(0.0) / 1000.0 - std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())) / 3600.0;
-        println!("  to prove within {:.1} hours: turns {owed:?}", left.max(0.0));
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
+    for (k, due) in owed(g) {
+        println!("  to prove within {:.1} hours: turn {k}", ((due / 1000.0 - now) / 3600.0).max(0.0));
     }
 }
 
@@ -147,7 +147,7 @@ pub fn turns(pick: Option<(&str, &str)>) -> Res<Vec<String>> {
     let site = Site::new()?;
     let list = match pick {
         Some((g, k)) => vec![(g.to_string(), k.to_string())],
-        None => site.games()?.iter().filter(|g| g["state"] == "due").flat_map(|g| owed(g).into_iter().map(|k| (text(&g["game"]).to_string(), k.to_string())).collect::<Vec<_>>()).collect(),
+        None => site.games()?.iter().flat_map(|g| owed(g).into_iter().map(|(k, _)| (text(&g["game"]).to_string(), k.to_string())).collect::<Vec<_>>()).collect(),
     };
     let mut out = vec![];
     for (g, k) in list {
