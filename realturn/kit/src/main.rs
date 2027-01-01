@@ -1,14 +1,24 @@
 //! zk-bot: what the author of a proving bot runs, on their own machine.
 //!
+//! Once for each version of your bot:
 //!   zk-bot new BOT.wasm                        make a secret salt (BOT.wasm.salt) and print the commitment
-//!   zk-bot try BOT.wasm TURN.json              play the turn without proving it, and guess the proving time
-//!   zk-bot prove BOT.wasm TURN.json PROOF      prove it (built with --features cuda, on an NVIDIA GPU)
+//! With your bot's key in BATTLELAB_KEY:
+//!   zk-bot play BOT.wasm                       play a game on Battle Lab from here
+//!   zk-bot games                               your games, and the turns to prove
+//!   zk-bot try BOT.wasm                        play the turns to prove again, and guess the proving time
+//!   zk-bot prove BOT.wasm [--small]            prove them and send the proofs (built with --features cuda, on an NVIDIA GPU)
+//! The same in steps, for a GPU on another machine, which then needs no key:
+//!   zk-bot turns [GAME TURN]                   save the turns to prove, or any other of your turns, as files
+//!   zk-bot try BOT.wasm TURN.json              play one without proving it, and guess the time
+//!   zk-bot prove BOT.wasm TURN.json PROOF      prove it
 //!        [--small]                             about half the GPU memory, more time
 //!        [--anyway]                            even if the proof will be refused, to see that it is
-//!   zk-bot check TURN.json PROOF               what Battle Lab checks when you upload it
+//!   zk-bot check TURN.json PROOF               what Battle Lab checks when you send it
+//!   zk-bot send TURN.json PROOF                send it
 //!
-//! TURN.json is what Battle Lab gave you. The module and the salt are read here and go into the
-//! proof's private input; neither is in PROOF, and nothing here uses the network.
+//! The module and the salt are read here and go into the proof's private input; neither is in PROOF,
+//! and neither is ever sent.
+mod online;
 use base64::Engine;
 use libaw_turn::real::{play, ModuleId, Trace};
 use serde::Deserialize;
@@ -18,7 +28,7 @@ use std::io::Write;
 use std::process::exit;
 use turn_receipt::{Expect, PROGRAM};
 
-/// Battle Lab's request for one turn (docs/turn-request.md).
+/// Battle Lab's request for one turn.
 #[derive(Deserialize)]
 struct Turn {
     format: String,
@@ -163,7 +173,14 @@ fn main() {
         }),
         ["prove", m, t, out] => prove(m, t, out, small, anyway),
         ["check", t, p] => check(t, p),
-        _ => Err("zk-bot new BOT.wasm | try BOT.wasm TURN.json | prove BOT.wasm TURN.json PROOF [--small] | check TURN.json PROOF".into()),
+        ["play", m] => online::play(m, anyway),
+        ["games"] => online::games(),
+        ["turns"] => online::turns(None).map(|_| ()),
+        ["turns", g, k] => online::turns(Some((g, k))).map(|_| ()),
+        ["send", t, p] => online::send(t, p),
+        ["try", m] => online::try_all(m),
+        ["prove", m] => online::prove_all(m, small),
+        _ => Err("zk-bot new | play | try | prove BOT.wasm, zk-bot games. README.md has all of them".into()),
     };
     if let Err(e) = r {
         eprintln!("zk-bot: {e}");

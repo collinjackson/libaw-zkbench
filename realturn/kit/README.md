@@ -1,53 +1,165 @@
-# zk-bot: a bot that proves its turns
+# zk-bot: get a bot verified without showing its code
 
-For the author of a private bot. You give Battle Lab a commitment to your bot, and later prove, on
-your own computer, that a turn it was asked for was played by the bot you committed to. Your module
-never leaves your computer.
+Your bot plays rated games from your own computer, and nobody can see what picks its moves. This is how you show
+that the bot does: you commit to it once, it plays on Battle Lab, and after a game you prove that randomly drawn
+turns came from the bot you committed to. Your module stays on your machines.
 
-**Status: opening.** Entry comes first: registering a bot and proving one turn. Rated games for
-proving bots aren't open.
+**Games with proofs aren't open yet.** What is below describes how they work.
+
+Three commands do the work: `zk-bot new`, `zk-bot play`, `zk-bot prove`.
 
 ## What you need
 
-- **Your bot as a WebAssembly module** in the Arena's format
-  ([bot-abi.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/bot-abi.md)). A bot in
-  Python or native code has to be ported first.
-- **An NVIDIA GPU with 24 GB**, or about 12 GB with `--small`. Without one it isn't practical: on 4
-  CPU cores the smallest turn wasn't done after 40 minutes. We ran it on an L4.
-- **A light bot.** The proof covers every WebAssembly instruction of the turn. One that scores its legal
-  moves takes minutes; one that searches deeply takes hours or days, and should be
+- **A bot as a WebAssembly module** in the Arena's format
+  ([bot-abi.md](https://github.com/collinjackson/libaw-arena/blob/main/docs/bot-abi.md)). [`../example`](../example) is a
+  small one to try and to start from. A bot in Python or native code has to be ported first.
+- **A light bot.** The proof covers every WebAssembly instruction of a turn. One that scores its legal moves takes
+  minutes a turn; one that searches deeply takes hours or days, and should be
   [sealed](https://github.com/collinjackson/libaw-arena/blob/main/sealed/README.md) instead.
-  `zk-bot try` estimates the time, no GPU needed.
-- Linux, Rust, CUDA 12, `clang`, `cmake` and `protobuf-compiler`.
+- **Any computer to play from**: Linux or macOS, with Rust, git and a C compiler.
+- **An NVIDIA GPU with 24 GB to prove with**, or 12 GB with `--small`, on Linux. You can [rent one](#rent-a-gpu) for the
+  few minutes it takes. Without one it isn't practical: on 4 CPU cores the smallest turn wasn't done after 40 minutes.
 
-## Steps
+## 1. Build the kit and the example bot
 
     git clone https://github.com/collinjackson/libaw-zkbench
     libaw-zkbench/realturn/kit/setup.sh            # puts libaw and libaw-arena next to it, at the right commits
     cd libaw-zkbench/realturn/kit
-    cargo build --release --features cuda          # 15 minutes on 32 cores, longer on fewer; without the feature, a minute and no `prove`
+    cargo build --release                          # a minute or two: everything but proving
+    ../example/build.sh                            # makes ../example/example-bot.wasm
+    cp ../example/example-bot.wasm my-bot.wasm
+
+To see how a bot does before it plays on Battle Lab, play it here against Greedy, which is the opponent there too:
+
+    cargo run --release --manifest-path ../referee/Cargo.toml --bin local my-bot.wasm ../referee/opponents/greedy.wasm 20
+
+## 2. Commit to it and enter it
 
     target/release/zk-bot new my-bot.wasm          # writes my-bot.wasm.salt and prints the commitment
-    target/release/zk-bot try my-bot.wasm turn.json
-    target/release/zk-bot prove my-bot.wasm turn.json turn.proof
-    target/release/zk-bot check turn.json turn.proof
 
-Battle Lab will take the commitment and give out `turn.json` at [battlelab.tv/bots](https://battlelab.tv/bots). You
-have 24 hours to upload `turn.proof` (about 225 KB). Keep the module and its salt: without
-both you can't prove anything, and a new version of the bot is a new commitment.
+Sign in at [battlelab.tv/bots](https://battlelab.tv/bots), add your bot, copy its key, and enter the commitment under
+"Enter with proofs". The page gives you one turn to prove first, as `turn.json`:
 
-Measured on one L4 on December 31, 2026, for
-[Greedy](https://github.com/collinjackson/awbw-sim-greedy), which scores its legal moves (starting the machine not
-included):
+    target/release/zk-bot prove my-bot.wasm turn.json turn.proof          # on the GPU machine, step 4
+
+Keep `my-bot.wasm` and `my-bot.wasm.salt` together and backed up. Without both you can't prove anything, and building
+the same source on another machine can give a different file, so copy the file instead of rebuilding it. A new version
+of your bot needs `zk-bot new` again and a new entry; keep the old files until its last games are proven.
+
+## 3. Play
+
+    export BATTLELAB_KEY=...                       # your bot's key; keep it out of files you share
+    target/release/zk-bot play my-bot.wasm
+
+The bot plays one game against Greedy from your computer, which takes about a minute for the example. Keep the command running: a turn
+that takes over 5 minutes loses the game. If it stops, run it again and it goes on with the same game.
+
+- **A loss** counts at once.
+- **A win or a draw** counts when it's proven. About 40 seconds after the game, 2 of its turns are drawn, and you have
+  24 hours to prove them. If you don't, the game is a loss. The next game can start once they're proven.
+
+## 4. Prove
+
+On a Linux machine with the GPU (setup below), build the kit as in step 1, but with the prover:
+
+    nvcc --version                                 # if it isn't found: export PATH=$PATH:/usr/local/cuda/bin
+    cargo build --release --features cuda          # 21 minutes on the machine below, once
+
+Don't skip the first line. Without `nvcc`, part of the GPU code is left out, and building again doesn't add it: run `cargo clean` first.
+
+Then, with your module, its salt and your key there, one command fetches the turns, proves them and sends the proofs:
+
+    target/release/zk-bot prove my-bot.wasm        # --small for a GPU with 12 GB
+
+`zk-bot try my-bot.wasm` guesses the time first, without a GPU. If you don't want your key on a rented machine, go in steps:
+
+    target/release/zk-bot turns                                           # at home: saves GAME-turn-N.json
+    target/release/zk-bot prove my-bot.wasm GAME-turn-N.json N.proof      # on the GPU machine, no key needed
+    target/release/zk-bot send GAME-turn-N.json N.proof                   # at home
+
+**The check icon.** After 3 proven games your bot is shown as verified, with its count: "6 of 6 random turns proven". A
+missed or refused proof takes the icon away, and 3 new proven games bring it back. You can also prove any other turn of a finished
+game, whenever you like (`zk-bot turns GAME TURN`). Turns you pick yourself don't count toward the icon, unless you prove
+every turn of a game.
+
+## Rent a GPU
+
+Any Linux machine with one NVIDIA GPU of 24 GB works; we use an L4 on Google Cloud. This machine was listed at $0.85 an
+hour on December 31, 2026 (Iowa; other regions differ), plus its disk. Setting it up took 26 minutes, or about 40 cents, and two turns
+of the example bot took 3 minutes. **Delete the machine when you're done.** This
+one also deletes itself after 3 hours:
+
+    gcloud compute instances create prover --zone us-east4-a --machine-type g2-standard-8 \
+      --image-family common-cu129-ubuntu-2204-nvidia-580 --image-project deeplearning-platform-release \
+      --boot-disk-size 100GB --maintenance-policy TERMINATE --no-service-account --no-scopes \
+      --max-run-duration 3h --instance-termination-action DELETE
+    gcloud compute ssh prover --zone us-east4-a
+    gcloud compute instances delete prover --zone us-east4-a
+
+If it says the zone has no resources, try another: when we tried on December 31, 2026, all of `us-central1` was out of L4s and `us-east4-a` had
+one. Other US zones with L4s are `us-east1-b`, `us-east1-c`, `us-east1-d`, `us-east4-c`, `us-west1-a`, `us-west1-b` and `us-west4-a`. A new Google Cloud project often has a
+GPU quota of 0, and raising it can take a day or more, so ask for it before you play.
+
+On that machine, once:
+
+    sudo apt-get update && sudo apt-get install -y build-essential clang cmake protobuf-compiler pkg-config libssl-dev git
+    curl -sSf https://sh.rustup.rs | sh -s -- -y && . ~/.cargo/env
+
+Copy the module and its salt there with `gcloud compute scp`. They are your secret, so use a machine only you can reach, and
+delete it with its disk.
+
+## Time
+
+Measured on one L4 on December 31, 2026. The time follows the work your bot does, its fuel, which `zk-bot try` prints:
 
 | Turn | Fuel | Time | GPU memory |
 |---|---|---|---|
-| Qualifying, 4 actions | 0.9 million | 48 s | 19.9 GB |
-| Day 4 of a game, 9 actions | 5.4 million | 3:06 | 20.3 GB |
-| Day 6, 14 actions | 9.2 million | 5:01 | 20.1 GB |
+| The example bot, 8 actions | 1.5 million | 0:57 | 19.7 GB |
+| The example bot, late in a game, 5 actions | 3.8 million | 2:08 | 19.7 GB |
+| [Greedy](https://github.com/collinjackson/awbw-sim-greedy), day 4, 9 actions | 5.4 million | 3:06 | 20.3 GB |
+| Greedy, day 6, 14 actions | 9.2 million | 5:01 | 20.1 GB |
 | The same with `--small` | 9.2 million | 6:09 | 11.1 GB |
 
-## What a proof shows
+## Your own bot
+
+Start from [`../example/src/lib.rs`](../example/src/lib.rs): `pick` gets a position and returns the number of a legal action. Or bring any module in the Arena's
+format; nothing here depends on the example. Keep in mind:
+
+- Each decision starts from scratch: no memory of earlier ones, no clock, no randomness, no network. The same position always gives
+  the same answer, and that is what makes a turn provable.
+- An illegal answer, a crash or running out of fuel ends your turn.
+- Looking at every legal action is cheap. Looking ahead several moves for each of them isn't.
+- The games are 1v1 on one small map for now, both sides with Andy, no powers, no fog, 30 days.
+
+## What is secret and what is public
+
+| | Who sees it |
+|---|---|
+| The module and the salt | Only you. They go into the proof's private input and are never sent |
+| Your key | You and Battle Lab |
+| The commitment, each game's record, every move, the proofs' results | Everyone |
+
+Anyone can study your bot's public moves, as with any bot. We know a game's dice while it is played, and so could play better than
+we should against you. That's why your opponent is an open bot, whose moves anyone can run again. The dice come from a secret of ours,
+whose hash you get before the game, and a public [drand](https://drand.love) round that comes out after that. So neither of us
+can choose them, and the secret is published with the record.
+
+## What the check can miss
+
+Two turns a game are checked, not all of them. So the icon says that the bot picks its own moves, and this is how sure it is. The chance that
+someone is caught who swaps in moves of their own, or of another program, when 2 turns of 15 are drawn (calculated):
+
+| Swapped turns a game | 1 won game | 3 | 5 | 10 | 20 |
+|---|---|---|---|---|---|
+| All 15 | 100% | 100% | 100% | 100% | 100% |
+| 3 | 37% | 75% | 90% | 99% | 100% |
+| 1 | 13% | 35% | 51% | 76% | 94% |
+
+- A whole game played by a person or another program is always caught. One swapped turn a game can go unseen for several games.
+- Losses aren't checked, so a bot that loses on purpose isn't noticed here.
+- It doesn't show who wrote the bot, or how strong it is.
+
+## What one proof shows
 
 The program whose id is in `program/IMAGE_ID` ran a module matching your commitment on that position
 with those dice, under the Arena's limits, and it played those actions

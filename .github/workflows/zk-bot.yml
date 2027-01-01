@@ -1,0 +1,30 @@
+# Builds realturn/kit's zk-bot for Linux, with the prover for an NVIDIA GPU, from this commit. The file is an artifact of the run,
+# with GitHub's attestation that this workflow built it: gh attestation verify zk-bot --repo collinjackson/libaw-zkbench
+name: zk-bot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    container: nvidia/cuda:12.9.1-devel-ubuntu22.04
+    steps:
+      - run: |
+          apt-get update -q
+          apt-get install -yq curl build-essential pkg-config libssl-dev clang cmake protobuf-compiler git
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+        with: { path: libaw-zkbench }
+      - run: git config --global --add safe.directory '*' && libaw-zkbench/realturn/kit/setup.sh
+      - run: cargo build --release --locked --features cuda
+        working-directory: libaw-zkbench/realturn/kit
+      - run: cp libaw-zkbench/realturn/kit/target/release/zk-bot . && sha256sum zk-bot
+      - uses: actions/attest-build-provenance@v3
+        with: { subject-path: zk-bot }
+      - uses: actions/upload-artifact@v4
+        with: { name: zk-bot, path: zk-bot }

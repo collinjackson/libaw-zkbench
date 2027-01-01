@@ -1,0 +1,19 @@
+[package]
+name = "example-bot"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "A small bot to start from: it plays whole games and its turns are quick to prove."
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+arena-bot = { path = "../../../libaw-arena/bots/sdk" }
+
+[profile.release]
+opt-level = "s"
+lto = true
