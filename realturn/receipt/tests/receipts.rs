@@ -1,5 +1,5 @@
 //! Real receipts, and everything somebody might send in their place. tests/files: made by `zk-bot
-//! prove` on December 31, 2026 for a stand-in author's hidden bot.
+//! prove` on January 1, 2027 for a stand-in author's hidden bot.
 //!   turn.json, turn.proof            a qualifying turn
 //!   other-salt.proof                 the same turn by the same module with another salt
 //!   idle.*, crash.*                  modules that only end their turn, and that trap
